@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<title>HELIOS-PORTTIEN SOTA</title>
+<style>
+  :root {
+    --bg: #050a0e;
+    --panel: #0a141d;
+    --border: #1e4d6b;
+    --cyan: #00f3ff;
+    --green: #00ff66;
+    --amber: #ffb000;
+    --red: #ff2a2a;
+  }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0; padding: 10px;
+    background-color: var(--bg);
+    color: var(--cyan);
+    font-family: 'Courier New', Courier, monospace;
+    display: grid;
+    grid-template-columns: 300px 1fr 320px;
+    grid-template-rows: auto 1fr 180px;
+    gap: 10px;
+    
+    /* 75% skaalaus ja täyden ruudun täyttö */
+    zoom: 75%;
+    height: 133.33vh;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    padding: 12px;
+    box-shadow: inset 0 0 15px rgba(0, 243, 255, 0.05);
+    display: flex;
+    flex-direction: column;
+  }
+  h2, h3 { margin: 0 0 10px 0; font-size: 16px; border-bottom: 1px solid var(--border); padding-bottom: 5px; text-transform: uppercase; }
+  
+  /* Yläpalkki */
+  #header { grid-column: 1 / 4; flex-direction: row; justify-content: space-between; align-items: center; }
+  .stat-box { font-size: 18px; font-weight: bold; }
+  .hp-bar { width: 200px; height: 15px; background: #111; border: 1px solid var(--cyan); display: inline-block; vertical-align: middle; }
+  .hp-fill { height: 100%; background: var(--green); transition: width 0.2s; }
+  .shield-fill { height: 100%; background: var(--cyan); transition: width 0.2s; }
+
+  /* Tutka (Keskellä) */
+  #radar-container { grid-column: 2; grid-row: 2 / 4; position: relative; padding: 0; overflow: hidden; }
+  canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
+  .radar-hint { position: absolute; bottom: 8px; left: 10px; font-size: 12px; color: rgba(0,243,255,0.6); pointer-events: none; }
+
+  /* Vasen paneeli: Energia & Hävittäjät */
+  #left-panel { grid-column: 1; grid-row: 2 / 4; justify-content: space-between; }
+  .power-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; background: #070e14; padding: 8px; border: 1px solid #133144; }
+  .pips { display: flex; gap: 4px; }
+  .pip { width: 14px; height: 20px; background: #112233; border: 1px solid var(--cyan); }
+  .pip.active { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+  
+  button {
+    background: #0d1d2a; color: var(--cyan); border: 1px solid var(--cyan);
+    padding: 6px 10px; font-family: inherit; cursor: pointer; font-weight: bold;
+    transition: 0.1s;
+  }
+  button:hover:not(:disabled) { background: var(--cyan); color: #000; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.active-mode { background: var(--amber); color: #000; border-color: var(--amber); }
+
+  /* Oikea paneeli: Aseet & Kohdistus */
+  #right-panel { grid-column: 3; grid-row: 2 / 4; justify-content: space-between; }
+  .target-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 15px; }
+  .weapon-box { border: 1px solid #133144; padding: 8px; margin-bottom: 10px; background: #070e14; }
+  .charge-bar { width: 100%; height: 10px; background: #111; margin: 6px 0; border: 1px solid #333; }
+  .charge-fill { height: 100%; background: var(--amber); width: 0%; }
+
+  #log-panel { display: none; }
+
+  .log-entry { margin-bottom: 4px; }
+  .log-warn { color: var(--amber); }
+  .log-crit { color: var(--red); }
+  .log-good { color: var(--green); }
+    /* Tutka (Keskellä - venyy nyt alas asti) */
+
+
+</style>
+</head>
+<body>
+
+  <!-- YLÄPALKKI: ALUSTEN TILAT -->
+  <div id="header" class="panel">
+    <div class="stat-box">
+      7)- [I]|[-][O][]|(|∧–̈ : 
+      [I][/]LV7 <div class="hp-bar"><div id="p-hull" class="hp-fill" style="width:100%"></div></div>
+      V|([|][][O] <div class="hp-bar"><div id="p-shield" class="shield-fill" style="width:100%"></div></div>
+    </div>
+    <div class="stat-box" style="color: var(--red);">
+      V7/X[] (<span id="e-name">[]| [|]-(|[O][O][/]</span>): 
+      [I][/]LV7 <div class="hp-bar" style="border-color:var(--red)"><div id="e-hull" class="hp-fill" style="width:100%; background:var(--red)"></div></div>
+      V|([|][][O] <div class="hp-bar" style="border-color:var(--red)"><div id="e-shield" class="shield-fill" style="width:100%"></div></div>
+    </div>
+
+  </div>
+
+  <!-- VASEN PANEELI: ENERGIA & HÄVITTÄJÄT -->
+  <div id="left-panel" class="panel">
+    <div>
+      <h2>[I][]-V[O]7[I]|L []L[][I]Δ|- (<span id="free-power">4</span> [|]-[X]--L-)</h2>
+      
+      <div class="power-row">
+        <div>
+          <strong>-[-][][][O]</strong><br><small>(-[O]-[/][-]L7[X][][/][-]</small>
+          <div class="pips" id="pips-weapons"></div>
+        </div>
+        <div>
+          <button onclick="changePower('weapons', -1)">-</button>
+          <button onclick="changePower('weapons', 1)">+</button>
+        </div>
+      </div>
+
+      <div class="power-row">
+        <div>
+          <strong>[-][/]7∧-V|([|][][O]</strong><br><small>[X]-(-[/][O][/])|L[]L</small>
+          <div class="pips" id="pips-shields"></div>
+        </div>
+        <div>
+          <button onclick="changePower('shields', -1)">-</button>
+          <button onclick="changePower('shields', 1)">+</button>
+        </div>
+      </div>
+
+      <div class="power-row">
+        <div>
+          <strong>)77[O][O]7[I]|[O]</strong><br><small>L7[X][][/][-] & [|]–̈ |[-][O]7¨</small>
+          <div class="pips" id="pips-engines"></div>
+        </div>
+        <div>
+          <button onclick="changePower('engines', -1)">-</button>
+          <button onclick="changePower('engines', 1)">+</button>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <h2>/–̈ [|]|[O][O]–̈ ∧–̈ (-|[|][/][] (<span id="f-count">4</span>/6)</h2>
+      <p style="font-size:12px; margin-top:0;">V7)[]LL- (-|[|][/][][]L V7/X[]:</p>
+      <div style="display:flex; flex-direction:column; gap:6px;">
+        <button id="btn-f-escort" class="active-mode" onclick="setFighterMode('escort')">[X][/]7([/][-][O]- [I]|[-][O][]|(|∧–̈ –̈ </button>
+        <button id="btn-f-intercept" onclick="setFighterMode('intercept')">[O][/]/7- [|]|/7((|[-]/–̈ [|]|[O][O]–̈ ∧–̈ [O]</button>
+        <button id="btn-f-attack" onclick="setFighterMode('attack')">/(-)7¨VV–̈ –̈  [|]|/7((|[-][I]|[-][O][]|(|∧–̈ –̈ L</button>
+      </div>
+      <p style="font-size:11px; color:var(--amber); margin-bottom:0;"></p>
+    </div>
+  </div>
+
+  <!-- KESKIOSA: TUTKA -->
+  <div id="radar-container" class="panel">
+    <canvas id="radar"></canvas>
+    <div class="radar-hint">V(|VV-- [O][/][O]V-- (||V[/][O][O]--V[-][][-]| [I]|[-][O][]|(|∧–̈ –̈  | [O][/][I]I7(-[-][][I]|[O] -)[X][/][|]-[O] -[/][O]7)--[O][O]|[-][][-][O]|</div>
+  </div>
+
+  <!-- OIKEA PANEELI: KOHDISTUS & ASEET -->
+  <div id="right-panel" class="panel">
+    <div>
+      <h2>V7/X[]∧–̈ [I]∧[][-][O][]()–̈  ([I]|[-][O][]|(|∧–̈ )</h2>
+      <p style="font-size:12px; margin-top:0;">[|]-(|[O][-][] )|/|L [I]-|X[][O](-)V|[O], 7/∧[/]V[-][][O] ∧- /–̈ [|]|[O][O]–̈ ∧–̈ [O] |[-]V[][|]–̈ [O]:</p>
+      <div class="target-grid">
+        <button id="tgt-bridge" class="active-mode" onclick="setTarget('bridge')">V7)[]L[O]7[-]|([O]-<br><small id="hp-bridge">100%</small></button>
+        <button id="tgt-weapons" onclick="setTarget('weapons')">-[-][]∧–̈ [I]∧[][-][O][]()–̈ <br><small id="hp-weapons">100%</small></button>
+        <button id="tgt-shields" onclick="setTarget('shields')">V|([X]|Δ[]L[][I]--[O][O]7[I]|<br><small id="hp-shields">100%</small></button>
+        <button id="tgt-engines" onclick="setTarget('engines')">)77[O][O]7[I]|[O]<br><small id="hp-engines">100%</small></button>
+      </div>
+
+      <h2>[I]-[-]V-[-] -[-][]|[-][O][/][-]</h2>
+      
+      <div class="weapon-box">
+        <div style="display:flex; justify-content:space-between;">
+          <strong>[I]-|X[][O](-)VV|</strong>
+          <small>(–̈ [X]–̈ |[-][][] V|([X]|–̈ </small>
+        </div>
+        <div class="charge-bar"><div id="charge-rail" class="charge-fill"></div></div>
+        <button id="fire-rail" style="width:100%" onclick="fireWeapon('rail')" disabled>(-[O]-[/][O][/][/]...</button>
+      </div>
+
+      <div class="weapon-box">
+        <div style="display:flex; justify-content:space-between;">
+          <strong>7/∧[/][-][X]-[O][O][][I]|</strong>
+          <small>[-][/][/][I]| ∧–̈ [I]∧[][-][O][]()–̈ [O][/]/7</small>
+        </div>
+        <div class="charge-bar"><div id="charge-missile" class="charge-fill"></div></div>
+        <button id="fire-missile" style="width:100%" onclick="fireWeapon('missile')" disabled>(-[O]-[/][O][/][/]...</button>
+      </div>
+    </div>
+
+    <div class="weapon-box" style="margin-bottom:0; border-color:var(--green);">
+      <strong style="color:var(--green);">[O][/][I]I7(-[-][][I]|[O]: -V[O]||[|]|L[]L</strong><br>
+      <small>[O]7[I]∧[/][/] -[/][O]7)--[O][O]|[-][][-][O]| (–̈ /[](([] [O][/]([][|]|- [|]|/7((|[-]/–̈ [|]|[O][O]–̈ ∧|–̈ .</small>
+    </div>
+  </div>
+
+  <!-- ALAPALKKI: LOKI -->
+  <div id="log-panel" class="panel">
+    <div id="log-content"></div>
+  </div>
+
+<script>
+const canvas = document.getElementById('radar');
+const ctx = canvas.getContext('2d');
+
+// Pelin tila
+const state = {
+  maxPower: 10,
+  power: { weapons: 2, shields: 2, engines: 2 },
+  targetSystem: 'bridge',
+  fighterMode: 'escort',
+  selectedEnemyId: 1, // Valittu vihollisristeilijä
+  
+  player: {
+    x: 150, y: 250, tx: 150, ty: 250,
+    hull: 180, maxHull: 180, // Vahvistettu runko 3 vihollista vastaan
+    shield: 120, maxShield: 120,
+    railCharge: 0, missileCharge: 0,
+    turbolaserCooldown: 0
+  },
+  
+  // 3 Vihollisristeilijää
+  enemies: [
+    { id: 1, name: '[I]|[-][O][]|(|∧–̈  -([X]/-', x: 600, y: 120, moveTimer: 0, ty: 120, hull: 90, maxHull: 90, shield: 70, maxShield: 70, attackTimer: 0, systems: { bridge: 100, weapons: 100, shields: 100, engines: 100 } },
+    { id: 2, name: '[I]|[-][O][]|(|∧–̈  I[][O]-', x: 680, y: 260, moveTimer: 60, ty: 260, hull: 100, maxHull: 100, shield: 80, maxShield: 80, attackTimer: 80, systems: { bridge: 100, weapons: 100, shields: 100, engines: 100 } },
+    { id: 3, name: '[I]|[-][O][]|(|∧–̈  Δ-))-', x: 600, y: 400, moveTimer: 120, ty: 400, hull: 90, maxHull: 90, shield: 70, maxShield: 70, attackTimer: 160, systems: { bridge: 100, weapons: 100, shields: 100, engines: 100 } }
+  ],
+  
+  fighters: [],
+  projectiles: [],
+  lasers: []
+};
+
+// Apufunktio valitun vihollisen hakemiseen
+function getTargetEnemy() {
+  return state.enemies.find(e => e.id === state.selectedEnemyId) || state.enemies[0];
+}
+
+// Alustetaan 6 omaa ja 12 vihollishävittäjää
+function spawnFighters() {
+  for(let i=0; i<6; i++) {
+    state.fighters.push({ side: 'player', x: state.player.x, y: state.player.y + (i-2.5)*15, hp: 25 });
+  }
+  state.enemies.forEach(e => {
+    for(let i=0; i<4; i++) { // 4 hävittäjää per vihollisristeilijä = 12 yhteensä
+      state.fighters.push({ side: 'enemy', x: e.x, y: e.y + (i-1.5)*15, hp: 15 });
+    }
+  });
+}
+
+
+function log(msg, type = '') {
+  const el = document.getElementById('log-content');
+  const time = new Date().toLocaleTimeString('fi-FI', { hour12: false, minute:'2-digit', second:'2-digit' });
+  el.innerHTML = `<div class="log-entry ${type}">[${time}] ${msg}</div>` + el.innerHTML;
+}
+
+// Energian hallinta
+function changePower(sys, delta) {
+  const used = state.power.weapons + state.power.shields + state.power.engines;
+  if (delta > 0 && used < state.maxPower && state.power[sys] < 5) {
+    state.power[sys]++;
+  } else if (delta < 0 && state.power[sys] > 0) {
+    state.power[sys]--;
+  }
+  updateUI();
+}
+
+function setTarget(sys) {
+  state.targetSystem = sys;
+  ['bridge', 'weapons', 'shields', 'engines'].forEach(s => {
+    document.getElementById('tgt-' + s).classList.toggle('active-mode', s === sys);
+  });
+}
+
+function setFighterMode(mode) {
+  state.fighterMode = mode;
+  ['escort', 'intercept', 'attack'].forEach(m => {
+    document.getElementById('btn-f-' + m).classList.toggle('active-mode', m === mode);
+  });
+  log(`/–̈ [|]|[O][O]–̈ ∧–̈ (-|[|][/][][]L V7)[]L[O]7 [|]-|/X[][O][O][/]: ${mode.toUpperCase()}`);
+}
+
+// Tutkan klikkaus -> Risteilijän liike
+canvas.addEventListener('mousedown', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const clickX = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const clickY = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+  // Tarkistetaan klikattiinko jotain vihollisristeilijää
+  const clickedEnemy = state.enemies.find(en => Math.hypot(en.x - clickX, en.y - clickY) < 30);
+  if (clickedEnemy) {
+    state.selectedEnemyId = clickedEnemy.id;
+    log(`V7/X[] ([/]V|[O][O][/]: ${clickedEnemy.name}`, 'log-warn');
+    updateUI();
+  } else {
+    state.player.tx = clickX;
+    state.player.ty = clickY;
+  }
+});
+
+
+// Raskaiden aseiden laukaisu
+function fireWeapon(type) {
+  const p = state.player;
+  const e = getTargetEnemy();
+  if (!e) return;
+  const tgt = state.targetSystem;
+  
+  const dist = Math.hypot(e.x - p.x, e.y - p.y);
+  const hitChance = Math.max(0.4, 1 - (dist / 1500) - (e.systems.engines / 500));
+
+  if (type === 'rail' && p.railCharge >= 100) {
+    p.railCharge = 0;
+    state.projectiles.push({ x: p.x, y: p.y, tx: e.x, ty: e.y, color: '#00f3ff', speed: 15 });
+    
+    if (Math.random() <= hitChance) {
+      e.shield = Math.max(0, e.shield - 15);
+      e.hull -= 18;
+      e.systems[tgt] = Math.max(0, e.systems[tgt] - 30);
+      log(`[I]-|X[][O](-)VV| 7[-][/]| (${e.name})! V7/X[]: ${tgt.toUpperCase()}.`, 'log-good');
+    } else {
+      log(`[I]-|X[][O](-)V|L (-[/]V-[/][-] )[]L| 7/| V7/[O][][][-][O]- ${e.name}!`, 'log-warn');
+    }
+  } 
+  else if (type === 'missile' && p.missileCharge >= 100) {
+    p.missileCharge = 0;
+    state.projectiles.push({ x: p.x, y: p.y, tx: e.x, ty: e.y, color: '#ffb000', speed: 8 });
+    
+    if (Math.random() <= hitChance) {
+      if (e.shield > 10) {
+        e.shield = Math.max(0, e.shield - 35);
+        log(`7/∧[/]V[-][][O] 7[-][/]|[|]-[O] -([/]V[-][]L ${e.name} [-][/]7∧-V|([X]||L!`, 'log-warn');
+      } else {
+        e.hull -= 30;
+        e.systems[tgt] = Math.max(0, e.systems[tgt] - 50);
+        log(`7/∧[/][-]7[-][/])- (${e.name})! ${tgt.toUpperCase()} V–̈ [I][-]| [|]-V-[|]|- [|]-[/][I]|7|[O]-!`, 'log-good');
+      }
+    } else {
+      log(`${e.name} [|]–̈ |[-][O]| 7/∧[/]V[-][][O]!`, 'log-warn');
+    }
+  }
+}
+
+function update() {
+  const p = state.player;
+  const targetEnemy = getTargetEnemy();
+
+  // Oma liike
+  const pSpeed = 0.25 + (state.power.engines * 0.25);
+  const dx = p.tx - p.x, dy = p.ty - p.y;
+  if (Math.hypot(dx, dy) > 2) {
+    p.x += (dx / Math.hypot(dx, dy)) * pSpeed;
+    p.y += (dy / Math.hypot(dx, dy)) * pSpeed;
+  }
+
+  // Omat kilvet ja aseet
+  p.shield = Math.min(p.maxShield, p.shield + (state.power.shields * 0.04));
+  const wpnMult = 0.6 + (state.power.weapons * 0.4);
+  p.railCharge = Math.min(100, p.railCharge + 0.18 * wpnMult);
+  p.missileCharge = Math.min(100, p.missileCharge + 0.12 * wpnMult);
+
+  // Tehostetut Turbolaserit (ampuvat nopeammin isoa parvea vastaan)
+  if (p.turbolaserCooldown > 0) p.turbolaserCooldown--;
+  if (p.turbolaserCooldown === 0) {
+    const nearEnemyFighter = state.fighters.find(f => f.side === 'enemy' && Math.hypot(f.x - p.x, f.y - p.y) < 170);
+    if (nearEnemyFighter) {
+      nearEnemyFighter.hp -= 15;
+      p.turbolaserCooldown = 25; // Ampuu nopeammin (n. 0.4s välein)
+      state.lasers.push({ x1: p.x, y1: p.y, x2: nearEnemyFighter.x, y2: nearEnemyFighter.y, life: 8, color: '#00ff66' });
+    }
+  }
+
+  // Vihollisristeilijöiden tekoäly
+  state.enemies.forEach(e => {
+    if (e.systems.engines > 0) {
+      e.moveTimer++;
+      if (e.moveTimer > 180) {
+        e.ty = 60 + Math.random() * (canvas.height - 120);
+        e.moveTimer = 0;
+      }
+      const edy = e.ty - e.y;
+      if (Math.abs(edy) > 2) e.y += Math.sign(edy) * (0.35 * (e.systems.engines / 100));
+    }
+
+    e.shield = Math.min(e.maxShield, e.shield + (0.03 * (e.systems.shields / 100)));
+
+    if (e.systems.weapons > 0) {
+      e.attackTimer += (e.systems.weapons / 100);
+      if (e.attackTimer > 280) { // Hieman hitaampi tulinopeus per alus, koska niitä on 3
+        e.attackTimer = 0;
+        state.projectiles.push({ x: e.x, y: e.y, tx: p.x, ty: p.y, color: '#ff2a2a', speed: 9 });
+        const dodgeChance = state.power.engines * 0.08;
+        if (Math.random() > dodgeChance) {
+          if (p.shield >= 12) p.shield -= 12;
+          else {
+            p.hull -= 10;
+            log(`OSUMA! ${e.name} vaurioitti runkoa!`, 'log-crit');
+          }
+        }
+      }
+    }
+  });
+
+  // Poistetaan tuhotut vihollisristeilijät
+  state.enemies = state.enemies.filter(e => {
+    if (e.hull <= 0) {
+      log(`[|]|/7((|[-]-([/][-] [O][/]/7[O][O][/]: ${e.name}!`, 'log-good');
+      return false;
+    }
+    return true;
+  });
+
+  // Hävittäjien liike ja taistelu
+  state.fighters.forEach(f => {
+    let targetX, targetY;
+    if (f.side === 'player') {
+      if (state.fighterMode === 'escort') {
+        targetX = p.x + Math.cos(Date.now()/400 + f.hp)*55;
+        targetY = p.y + Math.sin(Date.now()/400 + f.hp)*55;
+      } else if (state.fighterMode === 'intercept') {
+        const ef = state.fighters.find(ef => ef.side === 'enemy');
+        targetX = ef ? ef.x : (targetEnemy ? targetEnemy.x : p.x);
+        targetY = ef ? ef.y : (targetEnemy ? targetEnemy.y : p.y);
+      } else {
+        targetX = targetEnemy ? targetEnemy.x : p.x;
+        targetY = targetEnemy ? targetEnemy.y : p.y;
+      }
+    } else {
+      const pf = state.fighters.find(pf => pf.side === 'player' && Math.hypot(pf.x - f.x, pf.y - f.y) < 100);
+      if (pf) { targetX = pf.x; targetY = pf.y; }
+      else { targetX = p.x; targetY = p.y; }
+    }
+
+    const fdx = targetX - f.x, fdy = targetY - f.y;
+    const fdist = Math.hypot(fdx, fdy);
+    if (fdist > 15) {
+      f.x += (fdx / fdist) * 1.9;
+      f.y += (fdy / fdist) * 1.9;
+    } else if (Math.random() < 0.04) {
+      if (f.side === 'player') {
+        if (state.fighterMode === 'intercept') {
+          const ef = state.fighters.find(ef => ef.side === 'enemy' && Math.hypot(ef.x - f.x, ef.y - f.y) < 35);
+          if (ef) ef.hp -= 6;
+        } else if (state.fighterMode === 'attack' && targetEnemy) {
+          targetEnemy.hull -= 0.7;
+          targetEnemy.systems[state.targetSystem] = Math.max(0, targetEnemy.systems[state.targetSystem] - 1.0);
+        }
+      } else {
+        if (p.shield > 0) p.shield -= 0.25;
+        else p.hull -= 0.25;
+      }
+    }
+  });
+
+  state.fighters = state.fighters.filter(f => f.hp > 0);
+
+  state.projectiles.forEach(pr => {
+    const pdx = pr.tx - pr.x, pdy = pr.ty - pr.y;
+    const pdist = Math.hypot(pdx, pdy);
+    if (pdist > pr.speed) {
+      pr.x += (pdx / pdist) * pr.speed;
+      pr.y += (pdy / pdist) * pr.speed;
+    } else pr.done = true;
+  });
+  state.projectiles = state.projectiles.filter(pr => !pr.done);
+  state.lasers.forEach(l => l.life--);
+  state.lasers = state.lasers.filter(l => l.life > 0);
+
+if (state.enemies.length === 0) {
+  alert('[-][/][/][I][|]7|[O][O]7! V-|VV| [|]|/7((|[-][I]|[-][O][]|(|∧–̈ [O] 7L [O][/]/7[O][O][/]!');
+  window.location.href = 'risteilija.html';
+} else if (p.hull <= 0) {
+  alert('[O]-[X][X]|7! -([/]V[-][][-]| [O][/]/7[/][O][/]| (-)(|[|]7|)-L []X[][-][-]–̈ .');
+  window.location.href = 'risteilija.html';
+}
+
+
+  updateUI();
+  draw();
+  requestAnimationFrame(update);
+}
+
+function draw() {
+  ctx.fillStyle = '#03080c';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = '#0c2233';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < canvas.width; x += 50) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke(); }
+  for (let y = 0; y < canvas.height; y += 50) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke(); }
+
+  // Reittiviiva
+  // Reittiviiva
+  ctx.strokeStyle = 'rgba(0, 243, 255, 0.3)';
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath(); ctx.moveTo(state.player.x, state.player.y); ctx.lineTo(state.player.tx, state.player.ty); ctx.stroke();
+  ctx.setLineDash([]);
+
+
+  // Turbolaser-kantama
+  ctx.strokeStyle = 'rgba(0, 255, 102, 0.12)';
+  ctx.beginPath(); ctx.arc(state.player.x, state.player.y, 170, 0, Math.PI*2); ctx.stroke();
+
+  // Oma risteilijä
+  ctx.fillStyle = '#00f3ff';
+  ctx.beginPath();
+  ctx.moveTo(state.player.x + 20, state.player.y);
+  ctx.lineTo(state.player.x - 15, state.player.y - 10);
+  ctx.lineTo(state.player.x - 15, state.player.y + 10);
+  ctx.fill();
+
+  // Kaikki 3 vihollisristeilijää
+  const targetEnemy = getTargetEnemy();
+  state.enemies.forEach(e => {
+    ctx.fillStyle = '#ff2a2a';
+    ctx.beginPath();
+    ctx.moveTo(e.x - 22, e.y);
+    ctx.lineTo(e.x + 18, e.y - 12);
+    ctx.lineTo(e.x + 18, e.y + 12);
+    ctx.fill();
+
+    // Lukitusrengas valitun kohteen ympärillä
+    if (targetEnemy && e.id === targetEnemy.id) {
+      ctx.strokeStyle = '#ffb000';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(e.x, e.y, 28, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  });
+
+  // Hävittäjät
+  state.fighters.forEach(f => {
+    ctx.fillStyle = f.side === 'player' ? '#00ff66' : '#ff8800';
+    ctx.fillRect(f.x - 2, f.y - 2, 4, 4);
+  });
+
+  state.projectiles.forEach(pr => {
+    ctx.fillStyle = pr.color;
+    ctx.beginPath(); ctx.arc(pr.x, pr.y, 3, 0, Math.PI*2); ctx.fill();
+  });
+  state.lasers.forEach(l => {
+    ctx.strokeStyle = l.color;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();
+  });
+}
+
+function updateUI() {
+  const p = state.player;
+  const e = getTargetEnemy();
+  document.getElementById('p-hull').style.width = Math.max(0, (p.hull / p.maxHull)*100) + '%';
+  document.getElementById('p-shield').style.width = Math.max(0, (p.shield / p.maxShield)*100) + '%';
+
+  if (e) {
+    document.getElementById('e-name').innerText = e.name;
+    document.getElementById('e-hull').style.width = Math.max(0, (e.hull / e.maxHull)*100) + '%';
+    document.getElementById('e-shield').style.width = Math.max(0, (e.shield / e.maxShield)*100) + '%';
+    ['bridge', 'weapons', 'shields', 'engines'].forEach(sys => {
+      document.getElementById('hp-' + sys).innerText = Math.round(e.systems[sys]) + '%';
+    });
+  }
+
+  const used = state.power.weapons + state.power.shields + state.power.engines;
+  document.getElementById('free-power').innerText = state.maxPower - used;
+  ['weapons', 'shields', 'engines'].forEach(sys => {
+    const container = document.getElementById('pips-' + sys);
+    container.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const pip = document.createElement('div');
+      pip.className = 'pip' + (i < state.power[sys] ? ' active' : '');
+      container.appendChild(pip);
+    }
+  });
+
+  const pFighters = state.fighters.filter(f => f.side === 'player').length;
+  document.getElementById('f-count').innerText = pFighters;
+
+  document.getElementById('charge-rail').style.width = p.railCharge + '%';
+  const btnRail = document.getElementById('fire-rail');
+  btnRail.disabled = p.railCharge < 100;
+  btnRail.innerText = p.railCharge >= 100 ? '-))[/] [I]-|X[][O](-)VV|!' : `(-[O]-[/][O][/][/] (${Math.floor(p.railCharge)}%)`;
+
+  document.getElementById('charge-missile').style.width = p.missileCharge + '%';
+  const btnMis = document.getElementById('fire-missile');
+  btnMis.disabled = p.missileCharge < 100;
+  btnMis.innerText = p.missileCharge >= 100 ? '(-[/]V-|[-][] 7/∧[/]V[-][][O]!' : `(-[O]-[/][O][/][/] (${Math.floor(p.missileCharge)}%)`;
+}
+
+function resize() {
+  canvas.width = canvas.parentElement.clientWidth;
+  canvas.height = canvas.parentElement.clientHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+spawnFighters();
+log('/–̈ ((-)[O](-)[-]! 3 [|]|/7((|[-][I]|[-][O][]|(|∧–̈ –̈  ∧- /–̈ [|]|[O][O]–̈ ∧–̈ [X]-[I][|]| /-[|]-|[O][O][/]! V(|VV-- [|]|/7((|[-][O]- ([/]V|[O]-V[-][][-]| V7/[O][][]L.', 'log-crit');
+update();
+</script>
+</body>
+</html>

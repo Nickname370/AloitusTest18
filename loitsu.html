@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Näppäimistötaikurin Seikkailu</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: radial-gradient(circle at top, #1e1b4b, #0f172a);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 850px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: rgba(30, 41, 59, 0.85);
+      border: 2px solid #4f46e5;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    h1 {
+      color: #c7d2fe;
+      font-size: 1.3rem;
+      margin-bottom: 8px;
+      text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+    }
+
+    h2 {
+      color: #a5b4fc;
+      font-size: 1.2rem;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 8px;
+    }
+
+    .stats {
+      display: flex;
+      justify-content: space-between;
+      background: #0f172a;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-weight: bold;
+      border: 1px solid #334155;
+    }
+
+    .scene-box {
+      background: #0f172a;
+      border-left: 4px solid #8b5cf6;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .scene-icon {
+      font-size: 1.8rem;
+      margin-bottom: 1px;
+    }
+
+    .scene-text {
+      font-size: 1rem;
+      line-height: 1.3;
+      color: #e2e8f0;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1rem;
+      font-weight: bold;
+      text-transform: uppercase;
+      background: #1e293b;
+      color: #38bdf8;
+      border: 2px solid #6366f1;
+      border-radius: 10px;
+      outline: none;
+      transition: 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: #a855f7;
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.4);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-cast {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      color: white;
+      flex: 2;
+    }
+
+    .btn-cast:hover {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      transform: translateY(-1px);
+    }
+
+    .btn-hint {
+      background: #334155;
+      color: #cbd5e1;
+      flex: 1;
+    }
+
+    .btn-hint:hover {
+      background: #475569;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 10px;
+      font-weight: 500;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .feedback.success {
+      display: block;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid #10b981;
+      color: #6ee7b7;
+    }
+
+    .feedback.error {
+      display: block;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+    }
+
+    .feedback.hint {
+      display: block;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid #f59e0b;
+      color: #fcd34d;
+    }
+
+    /* Loitsukirja */
+    .spellbook-list {
+      max-height: 433px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 6px;
+    }
+
+    .spellbook-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .spellbook-list::-webkit-scrollbar-thumb {
+      background: #4f46e5;
+      border-radius: 4px;
+    }
+
+    .spell-item {
+      background: #0f172a;
+      border: 1px solid #334155;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .spell-item:hover {
+      border-color: #8b5cf6;
+      background: #1e293b;
+    }
+
+    .spell-name {
+      color: #38bdf8;
+      font-weight: bold;
+      font-size: 0.95rem;
+      margin-bottom: 3px;
+    }
+
+    .spell-desc {
+      color: #94a3b8;
+      font-size: 0.85rem;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      background: #0f172a;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      color: #f8fafc;
+      font-size: 0.95rem;
+    }
+
+    .restart-btn {
+      margin-top: 15px;
+      background: #10b981;
+      color: #064e3b;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Pelialue -->
+  <div class="panel">
+    <h1>✨ Näppäimistötaikurin Seikkailu</h1>
+    <p style="color: #94a3b8; margin-bottom: 16px; font-size: 0.9rem;">
+      Mestari velho on lukinnut sinut tähän peliin! Sinun pitää käyttää oikeaa loitsua jos haluat poistua pelistä. Lue tilanne, etsi sopiva loitsu Loitsukirjasta ja loitsi se kirjoittamalla nimi kenttään!
+    </p>
+
+    <div class="stats">
+      <span id="stage-display">Haaste: 1 / 12</span>
+      <span id="score-display">Pisteet: 0</span>
+      <span id="lives-display">Elämät: ❤️❤️❤️</span>
+    </div>
+
+    <div class="scene-box">
+      <div class="scene-icon" id="scene-icon">🚪</div>
+      <div class="scene-text" id="scene-text">Ladataan seikkailua...</div>
+    </div>
+
+    <div class="input-group" id="controls">
+      <input type="text" id="spell-input" placeholder="Kirjoita loitsu tähän..." autocomplete="off">
+      <div class="btn-row">
+        <button class="btn-cast" id="cast-btn">🪄 Loitsi!</button>
+        <button class="btn-hint" id="hint-btn">💡 Vihje</button>
+      </div>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <!-- Loitsukirja -->
+  <div class="panel">
+    <h2>📖 Loitsukirja (22 loitsua)</h2>
+    <p style="color: #94a3b8; font-size: 0.85rem; margin-bottom: 10px;">
+      
+    </p>
+    <input type="text" class="search-box" id="spell-search" placeholder="Etsi loitsua tai vaikutusta...">
+    <div class="spellbook-list" id="spellbook-list"></div>
+  </div>
+</div>
+
+<script>
+  const spells = [
+    { name: "EXCI-IIT", effect: "Pelistä poistumisloitsu" },
+    { name: "KANTROLITUS ALTTOS POISTATUS ITSEESIUS", effect: "Vihollisen tuhoamisloitsu" },
+    { name: "VAHTO POSTO", effect: "Esineen tuhoaminen" },
+    { name: "KANTROLITUS PELASTATUS", effect: "Suojaloitsu ja pelastus" },
+    { name: "IKUNA ALATUS", effect: "Jäädytysloitsu" },
+    { name: "KANTROLITUS VIUH", effect: "Nopeusloitsu" },
+    { name: "ALTTOS AFNELJATUS", effect: "Katoamisloitsu" },
+    { name: "PAKE ULAS / PAKE ALAS", effect: "Leijuntaloitsu" },
+    { name: "TAPULATORIDAS", effect: "Kaukosiirtoloitsu" },
+    { name: "KOTINAPAUTATUS", effect: "Paluuloitsu" },
+    { name: "TAKAS ASTU", effect: "Pyyhintäloitsu" },
+    { name: "ENT ERMN", effect: "Ovenavausloitsu" },
+    { name: "KANTROLITUS KOPIOIDOS", effect: "Kopiointiloitsu" },
+    { name: "KANTROLITUS LIIMAUTAS", effect: "Ilmestysloitsu" },
+    { name: "KANTROLITUS ISO-ISO", effect: "Kasvatusloitsu" },
+    { name: "KANTROLITUS PIENI", effect: "Kutistusloitsu" },
+    { name: "KANTROLITUS ZZZZ", effect: "Nukuttamisloitsu" },
+    { name: "KANTROLITUS AFSEITSEMANUS", effect: "Valoloitsu" },
+    { name: "KANTROLITUS AFKUUSI", effect: "Pimeysloitsu" },
+    { name: "KANTROLITUS AFLOUDATUS", effect: "Löytämisloitsu" },
+    { name: "KAPS LUUKOTUS", effect: "Jättiläisääni" },
+    { name: "PRATSKRANDOS", effect: "Muistikuva" },
+	{ name: "[|]7[I][O]/-L", effect: "Matkusta muinaiseen Vorthaniin" },
+	{ name: "/[](|7[-]", effect: "Liity Helios-Porttien sotaan" }
+  ];
+
+  const challenges = [
+    {
+      icon: "🚪",
+      text: "Saavut muinaisen tornin juurelle. Edessäsi on raskas, lukittu tammiovi. Millä loitsulla avaat sen?",
+      answers: ["ENT ERMN"],
+      hint: "Tarvitset ovenavausloitsun.",
+      successMsg: "KLIKS! Ovi narahtaa auki ja astut sisään torniin."
+    },
+    {
+      icon: "🌑",
+      text: "Tornin käytävä on säkkipimeä, etkä näe edes omia käsiäsi. Millä loitsulla valaiset pimeyden?",
+      answers: ["KANTROLITUS AFSEITSEMANUS"],
+      hint: "Etsi loitsukirjasta valoloitsu.",
+      successMsg: "Kirkas taikavalo syttyy sauvaasi ja valaisee koko käytävän!"
+    },
+    {
+      icon: "🪨",
+      text: "Valtava kivenlohkare tukkii käytävän. Se on liian painava siirrettäväksi, joten sinun täytyy tuhota tämä esine!",
+      answers: ["VAHTO POSTO"],
+      hint: "Tarvitset esineen tuhoamiseen tarkoitetun loitsun (ei vihollisen tuhoamisloitsua!).",
+      successMsg: "PUM! Kivenlohkare katoaa bittiavaruuteen!"
+    },
+    {
+      icon: "🐉",
+      text: "Kulman takaa syöksyy tulinen Bugi-lohikäärme! Se on vaarallinen vihollinen, joka on tuhottava heti kaikkein voimakkaimmalla tuhoamisloitsulla!",
+      answers: ["KANTROLITUS ALTTOS POISTATUS ITSEESIUS"],
+      hint: "Käytä koko pitkää vihollisen tuhoamisloitsua!",
+      successMsg: "BZZZT! Sininen taikavälähdys tuhoaa Bugi-lohikäärmeen kertaheitolla!"
+    },
+    {
+      icon: "🔥",
+      text: "Lohikäärme ehti kuitenkin laukaista tulipallon kohti sinua! Suojaa itsesi välittömästi!",
+      answers: ["KANTROLITUS PELASTATUS"],
+      hint: "Tarvitset suojaloitsun ja pelastuksen.",
+      successMsg: "Taikakilpi ilmestyy eteesi ja torjuu tulipallon!"
+    },
+    {
+      icon: "🕳️",
+      text: "Edessäsi ammottaa pohjaton kuilu. Silta on poikki, joten sinun täytyy leijua kuilun yli!",
+      answers: ["PAKE ULAS / PAKE ALAS", "PAKE ULAS", "PAKE ALAS"],
+      hint: "Etsi loitsukirjasta leijuntaloitsu.",
+      successMsg: "Leijut tyylikkäästi kuilun yli toiselle puolelle!"
+    },
+    {
+           icon: "🗝️",
+      text: "Löydät salaisen avaimen, mutta edessä on kaksi lukkoa. Sinun täytyy ensin kopioida avain ja sitten saada kopio ilmestymään! Loitsi ensin kopiointiloitsu.",
+      answers: ["KANTROLITUS KOPIOIDOS"],
+      hint: "Tarvitset kopiointiloitsun.",
+      successMsg: "Avaimen taikamalli on nyt tallennettu loitsumuistiisi!"
+    },
+    {
+      icon: "✨",
+      text: "Hienoa! Nyt sinulla on avaimen malli. Millä loitsulla saat kopioidun avaimen ilmestymään käteesi?",
+      answers: ["KANTROLITUS LIIMAUTAS"],
+      hint: "Etsi ilmestysloitsu.",
+      successMsg: "PLOP! Toinen identtinen avain ilmestyy käteesi ja avaat molemmat lukot!"
+    },
+    {
+      icon: "🧌",
+      text: "Aarrekammiota vartioi jättimäinen peikko. Et halua taistella, vaan nukuttaa sen syvään uneen.",
+      answers: ["KANTROLITUS ZZZZ"],
+      hint: "Tarvitset nukuttamisloitsun.",
+      successMsg: "Peikko haukottelee syvään ja nukahtaa kuorsaten lattialle."
+    },
+    {
+      icon: "🐭",
+      text: "Aarrearkku on lukittu pienen, kapean raon taakse. Olet liian suuri mahtuaksesi raosta. Kutista itsesi!",
+      answers: ["KANTROLITUS PIENI"],
+      hint: "Etsi kutistusloitsu.",
+      successMsg: "Kutistut hiiren kokoiseksi ja puikahdat raosta aarrearkun luo!"
+    },
+    {
+      icon: "📜",
+      text: "Arkussa on salainen kartta, jota et saa ottaa mukaasi. Ota siitä tarkka muistikuva ennen kuin palaat!",
+      answers: ["PRATSKRANDOS"],
+      hint: "Tarvitset muistikuva-loitsun.",
+      successMsg: "KLIK! Kartta on nyt ikuisesti tallennettu muistiisi!"
+    },
+    {
+      icon: "🏠",
+      text: "Torni alkaa täristä ja sortua! Palaa välittömästi takaisin kotiin turvaan paluuloitsulla!",
+      answers: ["KOTINAPAUTATUS"],
+      hint: "Etsi paluuloitsu loitsukirjasta.",
+      successMsg: "SUJAHUS! Siirryt silmänräpäyksessä takaisin omaan kotitorniisi turvaan!"
+    }
+  ];
+
+  let currentStage = 0;
+  let score = 0;
+  let lives = 3;
+
+  const stageDisplay = document.getElementById("stage-display");
+  const scoreDisplay = document.getElementById("score-display");
+  const livesDisplay = document.getElementById("lives-display");
+  const sceneIcon = document.getElementById("scene-icon");
+  const sceneText = document.getElementById("scene-text");
+  const spellInput = document.getElementById("spell-input");
+  const castBtn = document.getElementById("cast-btn");
+  const hintBtn = document.getElementById("hint-btn");
+  const feedback = document.getElementById("feedback");
+  const controls = document.getElementById("controls");
+  const spellbookList = document.getElementById("spellbook-list");
+  const spellSearch = document.getElementById("spell-search");
+
+  function renderSpellbook(filter = "") {
+    spellbookList.innerHTML = "";
+    const lowerFilter = filter.toLowerCase();
+
+    spells.forEach(spell => {
+      if (
+        spell.name.toLowerCase().includes(lowerFilter) ||
+        spell.effect.toLowerCase().includes(lowerFilter)
+      ) {
+        const div = document.createElement("div");
+        div.className = "spell-item";
+        div.innerHTML = `
+          <div class="spell-name">${spell.name}</div>
+          <div class="spell-desc">${spell.effect}</div>
+        `;
+        div.addEventListener("click", () => {
+          spellInput.value = spell.name;
+          spellInput.focus();
+        });
+        spellbookList.appendChild(div);
+      }
+    });
+  }
+
+  function updateStats() {
+    stageDisplay.textContent = `Haaste: ${Math.min(currentStage + 1, challenges.length)} / ${challenges.length}`;
+    scoreDisplay.textContent = `Pisteet: ${score}`;
+    livesDisplay.textContent = `Elämät: ${"❤️".repeat(lives)}${"🖤".repeat(3 - lives)}`;
+  }
+
+  function loadStage() {
+    updateStats();
+    const stage = challenges[currentStage];
+    sceneIcon.textContent = stage.icon;
+    sceneText.textContent = stage.text;
+    spellInput.value = "";
+    spellInput.focus();
+  }
+
+  function showFeedback(message, type) {
+    feedback.textContent = message;
+    feedback.className = `feedback ${type}`;
+  }
+
+  function checkSpell() {
+    const userSpell = spellInput.value.trim().toUpperCase();
+    if (!userSpell) return;
+	
+	// Vorthaniin matkustamisen loitsu
+if (userSpell === "[|]7[I][O]/-L") {
+    showFeedback("✨ Muinaiseen Vorthaniin matkustaminen alkaa!", "success");
+
+    setTimeout(() => {
+        window.location.href = "seikkailu.html";
+    }, 2000);
+
+    return;
+}
+
+	// Vorthaniin matkustamisen loitsu hehehehaa
+if (userSpell === "/[](|7[-]") {
+    showFeedback("✨ Helios-Porttien sotaan liittyminen alkaa!", "success");
+
+    setTimeout(() => {
+        window.location.href = "risteilija.html";
+    }, 2000);
+
+    return;
+}
+
+    // Pakoloitsu toimii missä tahansa kohdassa peliä
+    if (userSpell === "EXCI-IIT") {
+      showFeedback("💨 Poistumisloitsu aktivoitu! Poistutaan kohti valikkoa...", "success");
+      setTimeout(() => {
+        window.location.href = "valikko3.html";
+      }, 2000);
+      return;
+    }
+
+    const stage = challenges[currentStage];
+    const isKnownSpell = spells.some(s => s.name === userSpell) || stage.answers.includes(userSpell);
+
+
+    if (stage.answers.includes(userSpell)) {
+      score += 100;
+      showFeedback(`✨ ${stage.successMsg} (+100 pistettä)`, "success");
+      currentStage++;
+
+      if (currentStage >= challenges.length) {
+        winGame();
+      } else {
+        setTimeout(() => {
+          feedback.style.display = "none";
+          loadStage();
+        }, 1800);
+      }
+    } else {
+      lives--;
+      updateStats();
+      if (lives <= 0) {
+        gameOver();
+      } else if (isKnownSpell) {
+        showFeedback(`⚠️ Loitsit "${userSpell}", mutta se ei auta tässä tilanteessa! Menetit yhden elämän.`, "error");
+      } else {
+        showFeedback(`❌ "${userSpell}" ei ole oikea loitsu! Tarkista kirjoitusasu loitsukirjasta. Menetit yhden elämän.`, "error");
+      }
+    }
+  }
+
+  function winGame() {
+    updateStats();
+    sceneIcon.textContent = "🏆";
+    sceneText.textContent = `ONNEKSI OLKOON, MESTARITAIKURI! Selvitit kaikki 12 haastetta ja palasit voittajana kotiin. Loppupisteesi: ${score} / 1200!`;
+    controls.style.display = "none";
+    showFeedback("🎉 Peli läpäisty! Olet hallinnut koko Näppäimistötaikurin Loitsukirjan.", "success");
+    addRestartButton();
+  }
+
+  function gameOver() {
+    sceneIcon.textContent = "💀";
+    sceneText.textContent = "Elämäsi loppuivat kesken seikkailun! Voit kuitenkin yrittää uudelleen milloin tahansa.";
+    controls.style.display = "none";
+    showFeedback("💥 Peli päättyi! Yritä uudelleen.", "error");
+    addRestartButton();
+  }
+
+  function addRestartButton() {
+    const btn = document.createElement("button");
+    btn.textContent = "🔄 Pelaa uudelleen";
+    btn.className = "restart-btn";
+    btn.onclick = () => {
+      currentStage = 0;
+      score = 0;
+      lives = 3;
+      controls.style.display = "flex";
+      feedback.style.display = "none";
+      btn.remove();
+      loadStage();
+    };
+    feedback.after(btn);
+  }
+
+  castBtn.addEventListener("click", checkSpell);
+
+  spellInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      checkSpell();
+    }
+  });
+
+  hintBtn.addEventListener("click", () => {
+    const stage = challenges[currentStage];
+    showFeedback(`💡 Vihje: ${stage.hint} EXCI-IIT on pelistä poistumisloitsu.`, "hint" );
+  });
+
+  spellSearch.addEventListener("input", (e) => {
+    renderSpellbook(e.target.value);
+  });
+
+  // Alustus
+  renderSpellbook();
+  loadStage();
+</script>
+
+</body>
+</html>
+

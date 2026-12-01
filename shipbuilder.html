@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Galaktinen Alusrakentaja</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050b18;color:#d9edff;
+ font-family:Arial,sans-serif;
+ background-image:radial-gradient(#173052 1px,transparent 1px);
+ background-size:25px 25px;
+}
+header{
+ text-align:center;padding:25px 12px;
+ background:linear-gradient(120deg,#07152b,#102b50,#07152b);
+ border-bottom:2px solid #26c9ff;
+}
+h1{color:#43d9ff}
+main{max-width:1300px;margin:auto;padding:15px}
+.panel{
+ background:#0c1930;border:1px solid #23547a;
+ border-radius:12px;padding:16px;margin-bottom:15px;
+}
+h2{color:#42d9ff;font-size:19px}
+label{display:block;margin:12px 0 5px;color:#a8d9f5}
+input,
+
+select{
+ width:100%;padding:12px;background:#071326;
+ color:white;border:1px solid #2876a5;
+ border-radius:7px;font-size:15px;
+  max-height: 45px;
+}
+
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+ gap:14px;
+}
+
+button{
+ background:#087eaf;color:white;border:0;
+ padding:12px;border-radius:7px;cursor:pointer;
+ font-weight:bold;margin:5px 3px;
+}
+
+button:hover{
+ background:#13b9e8
+}
+
+/* Tallennettujen alusten painikkeet */
+.saved-load {
+    background: #159447;
+    color: white;
+}
+
+.saved-load:hover {
+    background: #20c963;
+}
+
+.saved-delete {
+    background: #c62828;
+    color: white;
+}
+
+.saved-delete:hover {
+    background: #ef4444;
+}
+
+.ship{
+ text-align:center;
+ padding:25px;
+ background:radial-gradient(ellipse,#15365b,#071326 70%);
+ border-radius:10px;
+ margin-top:12px;
+}
+
+.shipicon{
+ font-size:50px;
+ filter:drop-shadow(0 0 15px #23caff)
+}
+
+.price{
+ font-size:29px;
+ color:#57edb4;
+ font-weight:bold
+}
+
+.small{
+ font-size:12px;
+ color:#8daec9
+}
+
+.stat{
+ margin:13px 0
+}
+
+.statline{
+ display:flex;
+ justify-content:space-between
+}
+
+.bar{
+ height:12px;
+ background:#142943;
+ border-radius:10px;
+ overflow:hidden
+}
+
+.fill{
+ height:100%;
+ background:linear-gradient(90deg,#087eaf,#49eaff)
+}
+
+#report{
+ white-space:pre-line;
+ line-height:1.7
+}
+
+.info{
+ padding:12px;
+ background:#102642;
+ border-left:3px solid #32cfff;
+ border-radius:5px;
+ line-height:1.6;
+ font-size:14px;
+}
+
+.warning{
+ color:#ffca70
+}
+footer{
+ text-align:center;
+ padding:25px;
+ color:#6687a5
+}
+</style>
+</head>
+<body>
+<a href="valikko3.html">
+    <button style="position:absolute; top:10px; right:10px; padding:10px 14px; font-size:16px; cursor:pointer;">⬅️ Takaisin</button>
+</a>
+
+<header>
+<h1>🚀 GALAKTINEN ALUSRAKENTAJA</h1>
+<p>Yhdistyneet Tähtikunnat – Sotilastekninen suunnittelukeskus</p>
+<div class="small">GALAKTINEN ALUSREKISTERI</div>
+</header>
+
+<main>
+
+<div class="panel">
+<h2>📋 01 – Aluksen tunnistetiedot</h2>
+
+<label>Aluksen nimi</label>
+<input id="name" value="Uusi Galaktinen Alus">
+
+<button onclick="randomName()">🎲 Generoi satunnainen nimi</button>
+
+<label>Omistaja / Valtio / Yritys</label>
+<select id="owner">
+<option>Galaktinen Liitto</option>
+<option>Marsin Tasavalta</option>
+<option>Arcturusin Kuningaskunta</option>
+<option>Andromedan Kauppaliitto</option>
+<option>Vega-kauppahuone</option>
+<option>Orion Mining Consortium</option>
+<option>Varjo-Kraken</option>
+<option>Nova Imperium</option>
+<option>Crimson Fleet</option>
+<option>Aetherium Institute</option>
+<option>Iron Dominion</option>
+<option>Stellar Guardians</option>
+<option>Voidborn</option>
+<option>K'einon Teknologiat</option>
+<option>HenaRahti</option>
+
+<option value="custom">Oma valtio / omistaja</option>
+</select>
+<div id="customOwner" style="display:none">
+<label>Kirjoita oman valtion / omistajan nimi</label>
+<input id="customName" placeholder="Esim. Maapallo">
+</div>
+
+<label>Rekisteri</label>
+<input id="nro" value="V4D7-CT6G2"> 
+<button onclick="randomNro()">🎲 Generoi satunnainen rekisteri</button>
+
+</div>
+
+<div class="grid">
+
+<div class="panel">
+<h2>🛸 02 – Alusrunko</h2>
+<label>Valitse alusluokka</label>
+<select id="hull">
+<option value="H2">H2 Kaivosalus</option>
+<option value="E4">E4 Taisteluhävittäjä</option>
+<option value="E17">E17 Tiedusteluhävittäjä</option>
+<option value="E29">E29 Nopea saattajahävittäjä</option>
+<option value="H56">H56 Raskas Pommittaja</option>
+<option value="T25">T25 Monitoimisukkula</option>
+<option value="KE57">KE57 Keskikokoinen Rahtialus</option>
+<option value="V12">V12 Vartiofregatti</option>
+<option value="T19">T19 Sumualueiden partiofregatti</option>
+<option value="V27">V27 Jään tutkimusfregatti</option>
+<option value="L84">L84 Sotilaallinen huoltoalus</option>
+<option value="C486">C486 Suuri Rahtialus</option>
+<option value="V91">V91 Tiedusteluristeilijä</option>
+<option value="U44">U44 Pitkän matkan tutkimusalus</option>
+<option value="LX90">LX90 Luksusristeilijä</option>
+<option value="QM36">QM36 Avaruussairaala</option>
+<option value="AR1">AR1 Kuninkaallinen holvialus</option>
+<option value="O2">O2 Kaivostukialus</option>
+<option value="W36">W36 Puolustusristeilijä</option>
+<option value="Y72">Y72 Taisteluristeilijä</option>
+<option value="Mars">HR48 Taisteluristeilijä</option>
+<option value="X68">X68 Piiritysalus</option>
+<option value="Z53">Z53 Lentotukialus</option>
+<option value="Q93">Q93 Taisteluristeilijä</option>
+<option value="G32">G32 Tähdensiirtäjä</option>
+</select>
+
+<div class="ship">
+<div class="shipicon" id="shipicon">🌌</div>
+<strong id="shiptitle">G32 Tähdensiirtäjä</strong>
+<p class="small" id="shipdesc"></p>
+</div>
+<div id="specialInfo" class="info"></div>
+</div>
+
+<div class="panel">
+<h2>⚡ 03 – Moottorijärjestelmä</h2>
+
+<label>Alivalonnopeusmoottorit</label>
+<select id="engine">
+    <option value="standard">Standardi plasma (500 000)</option>
+    <option value="boosted_plasma">Tehostettu plasma (1 000 000)</option>
+    <option value="ion">Ionimoottori (2 000 000)</option>
+    <option value="fusion">Fuusioturbiini (10 000 000)</option>
+    <option value="quantum">Kvanttimoottori (25 000 000)</option>
+	<option value="helios">Antimateriareaktori (40 000 000)</option>
+</select>
+
+<label>Hyperajomoottorit</label>
+<select id="hyperengine">
+    <option value="none">Ei hyperajomoottoria (0)</option>
+    <option value="basic_hyper">Perushyperajo (1 000 000)</option>
+    <option value="oblivion">Oblivioni-poimu (12 000 000)</option>
+    <option value="wormhole">Madonreikägeneraattori (25 000 000)</option>
+    <option value="quantumjump">Kvanttihyppyreaktori (50 000 000)</option>
+	<option value="nexus">Nexus poimuydinreaktori (85 000 000)</option>
+</select>
+</div>
+
+<div class="panel">
+<h2>🛡️ 04 – Suojajärjestelmä</h2>
+
+<label>Valitse panssari</label>
+<select id="shield">
+    <option value="none">Ei erillistä panssaria (0)</option>
+    <option value="titaani">Titaanipanssari (500 000)</option>
+    <option value="komposiitti">Komposiittipanssari (1 000 000)</option>
+    <option value="kronium">Kronium-panssari (10 000 000)</option>
+    <option value="aetherium">Aetherium-panssari (18 000 000)</option>
+    <option value="oblivion">Oblivion-panssari (35 000 000)</option>
+	<option value="genesis">Genesis-kvanttipanssari (65 000 000)</option>
+</select>
+
+<label>Valitse energiakilpi</label>
+<select id="shield2">
+<option value="none">Ei energiakilpeä (0)</option>
+<option value="cheap">Kevyt suojakilpi (100 000)</option>
+<option value="basic">Perussuojakilpi (1 000 000)</option>
+<option value="plasma">Plasmasuojakilpi (2 000 000)</option>
+<option value="aetherium">Aetherium-Oblivioni-kilpi (15 000 000)</option>
+<option value="titanium">Super-Aetherium-energiakilpi (30 000 000)</option>
+<option value="omega">Singulariteettikilpi (75 000 000)</option>
+</select>
+</div>
+
+<div class="panel">
+<h2>💥 05 – Asejärjestelmät</h2>
+<label>Ensisijainen ase</label>
+<select id="weapon">
+    <option value="none">Ei asetta (0)</option>
+    <option value="gatling">Kinetiikkakonekivääri (250 000)</option>
+    <option value="missile_light">Hakeutuva ohjuspatteri (600 000)</option>
+    <option value="plasma">Plasmapatteri (1 000 000)</option>
+    <option value="laser_sys">Laserjärjestelmä (1 500 000)</option>
+    <option value="laser_cannon">Lasertykki (1 500 000)</option>
+    <option value="emp">EMP-järjestelmä (3 000 000)</option>
+    <option value="swarm_missile">Parviohjuslaukaisin (5 000 000)</option>
+    <option value="railgun">RT7-raidetykki (8 000 000)</option>
+    <option value="tupla">Kaksoisplasmatorpedojärjestelmä (10 000 000)</option>
+    <option value="turbo">Raskas turbolaser (12 000 000)</option>
+    <option value="antimatter_missile">Antimateriaohjusjärjestelmä (16 000 000)</option>
+    <option value="kvanttitykki">QX-90 Kvantti-tykki (20 000 000)</option>
+    <option value="mega">Giga-magma-tykki (30 000 000)</option>
+    <option value="oblivion_beam">Oblivion-tuomiopäivänsäde (50 000 000)</option>
+	<option value="singularity">VX-900 Singulariteettitykki (90 000 000)</option>
+</select>
+
+</select>
+
+<label>Toissijainen ase</label>
+<select id="weapon2">
+<option value="none">Ei asetta (0)</option>
+    <option value="gatling">Kinetiikkakonekivääri (250 000)</option>
+    <option value="missile_light">Hakeutuva ohjuspatteri (600 000)</option>
+    <option value="plasma">Plasmapatteri (1 000 000)</option>
+    <option value="laser_sys">Laserjärjestelmä (1 500 000)</option>
+    <option value="laser_cannon">Lasertykki (1 500 000)</option>
+    <option value="emp">EMP-järjestelmä (3 000 000)</option>
+    <option value="swarm_missile">Parviohjuslaukaisin (5 000 000)</option>
+    <option value="railgun">RT7-raidetykki (8 000 000)</option>
+    <option value="tupla">Kaksoisplasmatorpedojärjestelmä (10 000 000)</option>
+    <option value="turbo">Raskas turbolaser (12 000 000)</option>
+    <option value="antimatter_missile">Antimateriaohjusjärjestelmä (16 000 000)</option>
+</select>
+</div>
+
+</div>
+</div>
+
+<div class="panel" id="t25Panel" style="display:none">
+<h2>📦 06.2 – T25 Monitoimisukkulan erikoistoiminnot</h2>
+
+<div class="info">
+T25 ei ole varsinainen taistelualus. Sen tärkein tehtävä on ylläpitää laivaston toimintakykyä logistiikan, kuljetusten ja erikoistehtävien avulla.
+</div>
+
+<label>Modulaarisen rahtitilan käyttötarkoitus</label>
+<select id="module">
+<option value="cargo">📦 Logistiikka ja materiaalikuljetus</option>
+<option value="troops">🪖 Joukkojenkuljetus</option>
+<option value="medical">🏥 Lääkintäosasto</option>
+<option value="diplomatic">🏛️ Diplomaattinen kuljetus</option>
+<option value="special">🕵️ Taktiset erikoisoperaatiot</option>
+</select>
+
+<label>Puolustuksellinen aseistus</label>
+<select id="t25weapon">
+<option value="light">Kevyet puolustuslaserit (200 000)</option>
+<option value="advanced">Parannetut puolustuslaserit (800 000)</option>
+</select>
+
+<div class="info" style="margin-top:12px">
+<strong>Erikoisominaisuudet:</strong>
+<ul>
+<li>VTOL-pystysuora laskeutuminen</li>
+<li>ECM-sensorinhäirintä</li>
+<li>Modulaarinen rahtitila</li>
+<li>Henkilöstön kuljetus</li>
+<li>Lääkintäosastoksi muuntaminen</li>
+<li>Diplomaattiset kuljetukset</li>
+</ul>
+</div>
+</div>
+
+
+<!-- YLEINEN LISÄVARUSTEVALIKKO -->
+<div class="panel" id="accessoriesPanel">
+<h2>🔧 06 – Aluksen lisävarusteet</h2>
+
+<div class="info">
+Valitse alukselle erikoislisävaruste.
+</div>
+
+<label>Valitse lisävarusteet</label>
+
+<div id="accessoryOptions">
+
+    <label>
+        <input type="checkbox" id="acc_quantumCooler">
+        Kvanttioblivioni-jäähdytin (20 000)
+    </label>
+
+    <label>
+        <input type="checkbox" id="acc_sensor">
+        Pitkän kantaman sensorijärjestelmä (250 000)
+    </label>
+
+    <label>
+        <input type="checkbox" id="acc_gravity">
+        Painovoiman hallintayksikkö (800 000)
+    </label>
+
+    <label>
+        <input type="checkbox" id="acc_repair">
+        Automaattinen korjausjärjestelmä (1 500 000)
+    </label>
+
+    <label>
+        <input type="checkbox" id="acc_cloak">
+        Kehittynyt häivejärjestelmä (2 000 000)
+    </label>
+
+    <label>
+        <input type="checkbox" id="acc_navigation">
+        Kvanttinavigointijärjestelmä (3 000 000)
+    </label>
+	
+	<label>
+		<input type="checkbox" id="acc_entanglement">
+		Kvanttilomitus-kytkin (4 000 000)
+	</label>
+
+    <label>
+        <input type="checkbox" id="acc_reactor">
+        Lisäenergiaydin (5 000 000)
+    </label>
+
+	<label>
+		<input type="checkbox" id="acc_hyperValve">
+		Hyperavaruuden liukuventtiili (6 000 000)
+	</label>
+
+	<label>
+		<input type="checkbox" id="acc_zeroPoint">
+		Nollapiste-lauhdutin (8 000 000)
+	</label>
+	
+	<label>
+		<input type="checkbox" id="acc_prometheus">
+		Prometheus-nanokoneisto (12 000 000)
+	</label>
+
+</div>
+
+<div id="accessoryInfo" class="info" style="margin-top:12px">
+Ei lisävarusteita valittuna.
+</div>
+
+<div class="panel" id="miningPanel" style="display:none">
+<h2>📦 06.2 – ⛏️ E-LUOKAN KAIVOSTOIMINNOT</h2>
+
+<div id="miningInfo" class="info"></div>
+
+<label>Kaivostoiminto</label>
+<select id="miningMode">
+<option value="kronium">Kroniumin käsittely</option>
+<option value="oblivioni">Oblivionin käsittely</option>
+<option value="aetherium">Aetheriumin käsittely</option>
+<option value="general">Yleinen malmin käsittely</option>
+</select>
+
+<label>Kaivosvarustus</label>
+<select id="miningEquipment">
+<option value="standard">Perusvarustus</option>
+<option value="advanced">Tehostettu teollisuusvarustus</option>
+<option value="elite">Edistynyt automaattinen järjestelmä</option>
+</select>
+</div>
+
+
+<div class="panel">
+<h2>📊 07 – Aluksen suorituskyky</h2>
+<div id="stats"></div>
+</div>
+
+<div class="panel">
+<h2>💰 08 – Rakennuskustannukset</h2>
+<div class="small">ALUKSEN KOKONAISHINTA</div>
+<div class="price" id="price">0 krediittiä</div>
+<button onclick="calculate()">🔄 Päivitä laskelma</button>
+<button onclick="saveShip()">💾 Tallenna alus</button>
+<button type="button" onclick="copyTechnicalCard()">Kopioi tiedot</button>
+</div>
+
+<div class="panel">
+<h2>📑 09 – Virallinen tekninen kortti</h2>
+<div id="report">Odottamassa suunnittelua...</div>
+</div>
+
+<div class="panel">
+<h2>🗄️ 10 – Tallennetut alukset</h2>
+<div id="saved">Ei tallennettuja aluksia.</div>
+</div>
+
+</main>
+
+<footer>
+GALAKTINEN ALUSREKISTERI<br>
+Yhdistyneet Tähtikunnat © 3142
+</footer>
+
+<script>
+const nros = [
+  "V4D7-CT6G2",
+  "X92K-M4T8P",
+  "7D4R-W91C2",
+  "Q3B8-9L5V1",
+  "L6M2-K38N4",
+  "9A5T-H2G7X",
+  "3K8P-29M7R",
+  "Z41N-8B3W6",
+  "M7X2-F491C",
+  "8G5L-P27V9",
+  "H19D-6K3Z8",
+  "4R6W-9T2J5",
+  "C83M-1X7B4",
+  "2N9F-5H8Q1",
+  "P5K1-7D4L9",
+  "6V2T-3W9G8",
+  "J94B-8R1M6",
+  "1W7X-4C5N2",
+  "F38H-9P2K7",
+  "5L1Z-6G8D3",
+    "9K4M-2X7P1",
+  "B38R-5N9W4",
+  "4T1V-8G2L6",
+  "Z75C-3H1J9",
+  "2P6D-9M4K8",
+  "W83F-1B7X5",
+  "6N2Q-4R8T3",
+  "H91L-7V5G2",
+  "5X4J-2C6P8",
+  "M37B-8W1N9",
+  "1G9K-6D3R4",
+  "R52T-9L8F7",
+  "8C6P-3X2M1",
+  "D49W-7H5B6",
+  "3V1N-5J9Q2",
+  "K78X-4G6T8",
+  "7F3M-1P2C5",
+  "L25B-8R4W9",
+  "9H6G-2N7D3",
+  "P84J-6K1V4",
+  "4Q7R-9X3L8",
+  "X13D-5M8H2",
+  "6W9T-2B4F7",
+  "N52C-7P6G1",
+  "2B8L-4V9K3",
+  "G61P-8D5R9",
+  "8M4X-1N3W6",
+  "T39F-6J2C4",
+  "5K7V-9H8B1",
+  "C26N-3L4X7",
+  "1R5W-7G9M2",
+  "J94H-2K6D8",
+  "7D8B-4T1P3",
+  "F32G-8C5N9",
+  "9L6X-1R7V4",
+  "4P1M-5W2J6",
+  "V87K-9B3H5",
+  "2H3T-6F8L1",
+  "6X9N-3D4G7",
+  "W54C-7M1R8",
+  "7Q3N-9M2K5",
+  "L84P-1X6W3",
+  "2V9D-5H7R4",
+  "K51B-8T3G9",
+  "9W6F-4C2J7",
+  "3M8X-7N1P6",
+  "P42R-6L9V8",
+  "8G5K-2D4B1",
+  "5H7T-9W3X2",
+  "C19J-4M8F6",
+  "6B3L-7P5N9",
+  "R94V-1K2G8",
+  "4X2M-8H6D3",
+  "N78W-3R9C5",
+  "1D5P-6T4J2",
+  "F63G-9B1L7",
+  "8K9C-2V7W4",
+  "3T1R-5X8M9",
+  "J27H-4N6P3",
+  "9L4B-8D2F1",
+  "5P8N-3G7K6",
+  "W16V-9M4T2",
+  "7C3X-2R5H8",
+  "2G9M-6W1B4",
+  "H45K-8P3L7",
+  "6R2D-1F9N5",
+  "B81T-4J6X9",
+  "4N7W-3C2V8",
+  "M39L-7H5G1",
+  "1X6P-9K8R4",
+  "T52F-2B3D7",
+  "8V4G-6N1M9",
+  "3J8C-5W7P2",
+  "K91H-4R2X6",
+  "7M5D-8L9T3",
+  "2P3W-1G6B8",
+  "G64N-9V5K1",
+  "9B2X-3T7F4",
+  "5R8L-6M4C9",
+  "D17K-2H9W5",
+  "4F9P-7X3J6",
+  "X83M-1B2N8",
+  "6C4V-5K8R1",
+  "N25T-9D6L3",
+  "1H7G-4P2X9",
+  "V96R-8W1M5",
+  "3W2B-7C4K6",
+  "L58J-2N9G4",
+  "8D1X-6F3T7",
+  "P74K-9R5V2"
+];
+
+const names = [
+  // Alkuperäiset nimet
+  "Kosminen Tuomio",
+  "Varjojen Hallitsija",
+  "Tähtien Murskaaja",
+  "Oblivionin Kutsu",
+  "Viimeinen Horisontti",
+  "Musta Aurinko",
+  "Galaktinen Vartija",
+  "Kuolematon",
+  "Aetheriumin Henki",
+  "Kroniumin Kilpi",
+  "Nova Imperator",
+  "Heliosin Perillinen",
+  "Pimeyden Terä",
+  "Taivaallinen Myrsky",
+  "Arcturusin Kruunu",
+  "Tyhjiön Vaeltaja",
+  "Punainen Spektri",
+  "Ääretön Voima",
+  "Tähtisumun Kummitus",
+  "Kvantti-Leijona",
+  "Sydänyön Kosto",
+  "Orionin Keihäs",
+  "Ikuinen Liekki",
+  "Andromedan Kyynel",
+  "Kaaoksen Airut",
+  "Supernovan Raivo",
+  "Valkoinen Kääpiö",
+  "Ajan Vartija",
+  "Eclipse",
+  "Pimeän Aineen Metsästäjä",
+  "Valon Tuoja",
+  "Hyperionin Vasara",
+  "Tähtien Kutoja",
+  "Kohtalon Sinetti",
+  "Nebulan Varjo",
+  "Avaruuden Susihukka",
+  "Kylmä Tähti",
+  "Säteilyn Valtias",
+
+  // Raskaat taistelualukset ja lippulaivat
+  "Rautainen Tahto",
+  "Imperiumin Nyrkki",
+  "Titaanien Raivo",
+  "Sotavasara",
+  "Tuomiopäivän Airut",
+  "Galaksin Valtikka",
+  "Murtumaton Linnake",
+  "Tulimyrsky",
+  "Koston Liekki",
+  "Teräksen Sielu",
+  "Valtaistuimen Varjo",
+  "Keisarin Miekka",
+
+  // Tiedustelu-, salakuljetus- ja piraattialukset
+  "Verinen Kuunsirppi",
+  "Aavekulkija",
+  "Tyhjiön Kuiskaus",
+  "Musta Kyy",
+  "Hiljainen Saalistaja",
+  "Piraattien Kirous",
+  "Karmiinipunainen Kummitus",
+  "Yön Haukka",
+  "Hylkiön Onni",
+  "Varjojen Siipi",
+  "Salama-Arpi",
+  "Kallokomeetta",
+
+  // Mystiset, tieteelliset ja syvän avaruuden alukset
+  "Aetheriumin Silmä",
+  "Singulariteetti",
+  "Tähtien Laulu",
+  "Unen Nielijä",
+  "Kvantti-Aave",
+  "Ikuisuuden Kaiku",
+  "Sielujen Lautturi",
+  "Kosmoksen Lähde",
+  "Tapahtumahorisontti",
+  "Kristallikruunu",
+  "Ajan Virta",
+  "Valon Murros",
+
+  // Tutkimus-, kauppa- ja puolustusalukset
+  "Toivon Majakka",
+  "Pohjantähti",
+  "Uuden Aamun Koitto",
+  "Rauhan Tuoja",
+  "Kultainen Karavaani",
+  "Valkoinen Siipi",
+  "Vega-Vaeltaja",
+  "Horisontin Etsijä",
+  "Tähtien Opas",
+  "Marsin Leijona",
+  "Hopeinen Nuoli",
+  "Liiton Kilpi",
+
+  // Megastruktuurit ja jumalalliset nimet
+  "Tähtien Seppä",
+  "Aika-avaruuden Valtias",
+  "Kosmoksen Sydän",
+  "Alku ja Loppu",
+  "Tähtisumun Arkkitehti",
+  "Ikuisuuden Pyörä",
+  "Kvanttijumala",
+  "Galaksien Vartija",
+  "Taivaankannen Kannattaja",
+  "Uuden Maailman Siemen",
+
+  // Raskaat taisteluristeilijät ja piiritysalukset
+  "Murskaava Voima",
+  "Verinen Valtikka",
+  "Tähtisateen Tuoja",
+  "Rautamyrsky",
+  "Mustan Aukon Kita",
+  "Armoton",
+  "Sodan Airut",
+  "Kosmoksen Vasara",
+  "Valon Sammuttaja",
+  "Tuhon Enkeli",
+  "Kalliovuori",
+  "Tulinen Tuomio",
+
+  // Partio-, vartio- ja saattoalukset
+  "Teräshaukka",
+  "Kylmä Tuuli",
+  "Vartiotorvi",
+  "Salamanisku",
+  "Taivaan Vahti",
+  "Haukan Katse",
+  "Hopeakeihäs",
+  "Myrskyn Ratsastaja",
+  "Ukkosen Jyrinä",
+  "Valkoinen Susikoira",
+  "Komeetan Häntä",
+  "Tähtisäde",
+
+  // Teollisuus-, kaivos- ja rahtialukset
+  "Ruosteinen Jättiläinen",
+  "Asteroidin Murskaaja",
+  "Raskas Taakka",
+  "Malminkaivaja",
+  "Kultasuoni",
+  "Rahtikuningas",
+  "Teräksinen Selkäranka",
+  "Kaukomaiden Kulkija",
+  "Syvän Avaruuden Muuli",
+  "Tähtipölyn Kerääjä",
+  "Laavalasin Kestävä",
+  "Marsin Ahjo",
+
+  // Huumori- ja romurautanimet
+  "Melkein Ehjä",
+  "Ruuvimeisselin Varassa",
+  "Toivotaan Parasta",
+  "Viimeinen Matka",
+  "Kipinäsuihku",
+  "Ruosteen Perillinen",
+  "Takuu Umpeutui Eilen",
+  "Varakappale",
+  "Imperiumin Airut",
+  "Valkoinen Tähti",
+  "Orion",
+  "Nova",
+  "Titaanien Perillinen",
+  "Komeetta",
+  "Marsin Vasara",
+  "Oblivion",
+  "Aether",
+  "Feeniks",
+  "Krono",
+  "Vanguard",
+  "Soturi",
+  "Horisontti",
+  "Tyhjiön Kulkija",
+  "Varjo",
+  "Tähtien Laiva",
+  "K'eino",
+  "Rautanyrkki",
+  "Koston Enkeli",
+  "Uuden Aamun Toivo",
+  "Kvantti",
+  "Pimeyden Ruhtinas",
+  "Hätälasku",
+
+  // Ilmiöt, pedot, myytit ja syvä avaruus
+  "Pulsarin Syke",
+  "Kvasaari",
+  "Musta Aukko",
+  "Auringonpimennys",
+  "Tähtisade",
+  "Komeetan Kirous",
+  "Valon Nopeus",
+  "Pimeä Horisontti",
+  "Kosmoksen Kuilu",
+  "Avaruuden Lohikäärme",
+  "Rautakorppi",
+  "Tähtikettu",
+  "Varjosusi",
+  "Kultainen Kotka",
+  "Käärmeenpesä",
+  "Skorpionin Pisto",
+  "Titaanien Kilpi",
+  "Viimeinen Tuomio",
+  "Valon Keihäs",
+  "Kylmä Teräs",
+  "Verikuu",
+  "Tähtien Tomu",
+  "Galaksin Reuna",
+  "Tyhjiön Kuningas",
+  "Kvanttimyrsky",
+  "Plasmaterä",
+  "Ionituuli",
+  "Magmasydän",
+  "Ikuinen Talvi",
+  "Tulivuori",
+];
+
+
+function addRomanNumber(name) {
+    const romanNumbers = [
+        "I", "II", "III", "IV", "V",
+        "VI", "VII", "VIII", "IX", "X"
+    ];
+
+    // 10 % todennäköisyys
+    if (Math.random() < 0.35) {
+        const roman = romanNumbers[
+            Math.floor(Math.random() * romanNumbers.length)
+        ];
+
+        return name + " " + roman;
+    }
+
+    return name;
+}
+
+function randomNro(){
+    let nro = nros[Math.floor(Math.random() * nros.length)];
+
+    document.getElementById("nro").value = nro;
+
+    calculate();
+}
+
+function randomName(){
+    let name = names[Math.floor(Math.random() * names.length)];
+
+    // Lisätään roomalainen numero 10 % todennäköisyydellä
+    name = addRomanNumber(name);
+
+    document.getElementById("name").value = name;
+
+    calculate();
+}
+
+async function copyTechnicalCard() {
+    const report = document.getElementById("report");
+
+    if (!report) {
+        alert("Teknistä korttia ei löytynyt!");
+        return;
+    }
+
+    const heading = "📑 09 – Virallinen tekninen kortti";
+
+    const text = heading + "\n\n" + report.innerText;
+
+    try {
+        await navigator.clipboard.writeText(text);
+        alert("✅ Koko tekninen kortti kopioitu!");
+    } catch (error) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        const success = document.execCommand("copy");
+        textarea.remove();
+
+        alert(success
+            ? "✅ Koko tekninen kortti kopioitu!"
+            : "Kopiointi epäonnistui.");
+    }
+}
+
+
+const hulls={
+W36:{
+ name:"W36 Puolustusristeilijä",
+ price:150000000,
+ speed:25,
+ armor:90,
+ power:100,
+ energy:130,
+ icon:"🛡️",
+ desc:"D-LUOKKA • Raskas puolustusristeilijä",
+ info:"Kronium-komposiittipanssari, lähitorjuntapatterit ja magneettiset vetosäteet."
+},
+
+V91: {
+    name: "Tiedusteluristeilijä",
+    price: 28000000,
+    speed: 100,
+    armor: 45,
+    power: 20,
+    energy: 90,
+    icon: "👁️",
+    desc: "D-LUOKKA • Tiedusteluristeilijä",
+    info: "Pitkän matkan tiedustelujärjestelmät ja autonominen navigointi."
+},
+
+Q93:{
+ name:"Q93 Taisteluristeilijä",
+ price:180000000,
+ speed:65,
+ armor:90,
+ power:110,
+ energy:125,
+ icon:"🚀",
+ desc:"D-LUOKKA • Lippulaiva",
+ info:"Aetherium-Oblivioni-energiakilpi, modulaariset evakuointitilat ja raskas puolustusaseistus."
+},
+
+E17:{
+ name:"E17 Tiedusteluhävittäjä",
+ price:12000000,
+ speed:125,
+ armor:25,
+ power:35,
+ energy:75,
+ icon:"👁️",
+ desc:"A-LUOKKA • Häivetiedustelualus",
+ info:"Oblivioni-häivepinnoite, kehittyneet sensorit ja tiedustelujärjestelmät."
+},
+
+E29:{
+ name:"E29 Nopea saattajahävittäjä",
+ price:18000000,
+ speed:160,
+ armor:45,
+ power:90,
+ energy:95,
+ icon:"🛸",
+ desc:"A-LUOKKA • Nopea torjuntahävittäjä",
+ info:"Tehostettu jälkipolttojärjestelmä, kaksoisplasmakanuunat ja torjuntaohjukset."
+},
+
+U44:{
+ name:"U44 Pitkän matkan tutkimusalus",
+ price:35000000,
+ speed:110,
+ armor:50,
+ power:15,
+ energy:90,
+ icon:"🔭",
+ desc:"A-LUOKKA • Syväavaruuden tutkimusalus",
+ info:"Suljettu ekosysteemi, pitkäkestoiset poimumoottorit ja mineraalien etsintäluotaimet."
+},
+
+T19:{
+ name:"T19 Sumualueiden partiofregatti",
+ price:45000000,
+ speed:70,
+ armor:75,
+ power:75,
+ energy:90,
+ icon:"🌌",
+ desc:"C-LUOKKA • Sumualueiden partioalus",
+ info:"Kvanttitutkat, ionitykit ja erikoisvarustus kaasusumuissa sekä ionimyrskyissä toimimiseen."
+},
+
+V27:{
+ name:"V27 Jään tutkimusfregatti",
+ price:40000000,
+ speed:60,
+ armor:85,
+ power:35,
+ energy:85,
+ icon:"❄️",
+ desc:"C-LUOKKA • Kryogeenisten alueiden tutkimusalus",
+ info:"Lämpöplasmaleikkurit, kryogeeniset laboratoriot ja aktiivinen lämmitysjärjestelmä."
+},
+
+QM36:{
+ name:"QM36 Avaruussairaala",
+ price:65000000,
+ speed:55,
+ armor:90,
+ power:0,
+ energy:110,
+ icon:"🏥",
+ desc:"C-LUOKKA • Aseeton lääkintä- ja pelastusfregatti",
+ info:"Aetherium-leikkaussalit, automaattiset puolustuslaserit ja pelastamiseen tarkoitetut vetosäteet."
+},
+
+O2:{
+ name:"O2 Kaivostukialus",
+ price:65000000,
+ speed:25,
+ armor:85,
+ power:10,
+ energy:90,
+ icon:"🏭",
+ desc:"E-LUOKKA • Liikkuva teollisuusjalostamo",
+ info:"Jättimäinen liikkuva jalostamo ja satojen työntekijöiden asuttama biosfääri."
+},
+
+H2:{
+ name:"H2 Kaivosalus",
+ price:3500000,
+ speed:80,
+ armor:35,
+ power:15,
+ energy:45,
+ icon:"⛏️",
+ desc:"E-LUOKKA • Pieni teollinen kaivosalus",
+ info:"Varustettu vahvistetulla keulapanssarilla, plasma- ja laserporilla."
+},
+
+G32:{
+ name:"G32 Tähdensiirtäjä",
+ price:900000000,
+ speed:150,armor:700,power:615,energy:648,
+ icon:"🌌",desc:"S-LUOKKA • Tähtiäkaappaava megastruktuuri",
+ info:"Kaappaa tähtiä ja singulariteetteja onttoon keskustaansa."
+},
+T25:{
+ name:"T25 Monitoimisukkula",
+ price:45000000,
+ speed:85,armor:45,power:8,energy:55,
+ icon:"🛸",desc:"S-LUOKKA • Logistiikka- ja kuljetusalus",
+ info:"Varustettu VTOL- ja ECM-järjestelmillä."
+},
+E4:{
+ name:"E4 Taisteluhävittäjä",price:2000000,
+ speed:95,armor:20,power:25,energy:35,
+ icon:"🛸",desc:"A-LUOKKA • Taisteluhävittäjä"
+},
+V12:{
+ name:"V12 Vartiofregatti",price:12000000,
+ speed:75,armor:55,power:45,energy:50,
+ icon:"🚀",desc:"C-LUOKKA • Vartioalus"
+},
+H56:{
+ name:"H56 Raskas Pommittaja",price:25000000,
+ speed:35,armor:65,power:85,energy:60,
+ icon:"💣",desc:"B-LUOKKA • Raskas pommittaja"
+},
+Y72:{
+ name:"Y72 Taisteluristeilijä",price:90000000,
+ speed:50,armor:90,power:85,energy:80,
+ icon:"🚀",desc:"D-LUOKKA • Laivaston lippulaiva"
+},
+Mars:{
+ name:"HR48 Taisteluristeilijä",price:100000000,
+ speed:70,armor:100,power:100,energy:100,
+ icon:"🚀",desc:"D-LUOKKA • Laivaston sotalaiva"
+},
+Z53:{
+ name:"Z53 Lentotukialus",price:120000000,
+ speed:45,armor:95,power:55,energy:90,
+ icon:"🛸",desc:"D-LUOKKA • Lentävä tukikohta"
+},
+X68:{
+ name:"X68 Piiritysalus",price:180000000,
+ speed:20,armor:100,power:100,energy:100,
+ icon:"⚔️",desc:"D-LUOKKA • Giga-piiritysalus"
+},
+C486: {
+  name: "C486 Suuri Rahtialus",
+  price: 25000000,
+  speed: 85,
+  armor: 65,
+  power: 25,
+  energy: 85,
+  icon: "📦",
+  desc: "E-LUOKKA • Suuri rahtialus"
+},
+KE57: {
+  name: "KE57 Keskikokoinen Rahtialus",
+  price: 500000,
+  speed: 65,
+  armor: 40,
+  power: 10,
+  energy: 65,
+  icon: "🚀",
+  desc: "E-LUOKKA • Keskikokoinen rahtialus"
+},
+L84: {
+  name: "L84 Sotilaallinen huoltoalus",
+  price: 28000000,
+  speed: 65,
+  armor: 75,
+  power: 35,
+  energy: 85,
+  icon: "⛽",
+  desc: "E-LUOKKA • Armeijan huolto- ja logistiikka-alus",
+  info: "Vahvistetut ammus- ja polttoaineruumat, telakointiportit sekä lähitorjuntajärjestelmät."
+},
+
+LX90: {
+  name: "LX90 Luksusristeilijä",
+  price: 55000000,
+  speed: 90,
+  armor: 60,
+  power: 15,
+  energy: 110,
+  icon: "🛳️",
+  desc: "E-LUOKKA • Ylellinen VIP-matkustaja-alus",
+  info: "Panssaroitu pankkiholvi, panoraamahytit, tekoälyohjattu mukavuusjärjestelmä ja hätäpelastuskapselit."
+},
+
+AR1: {
+  name: "AR1 Kuninkaallinen holvialus",
+  price: 135000000,
+  speed: 75,
+  armor: 115,
+  power: 80,
+  energy: 120,
+  icon: "👑",
+  desc: "D-LUOKKA • Raskaasti suojattu aarrekuljetusalus",
+  info: "Kvanttilukitut aarreholvit, Aetherium-vahvistettu runko, kuninkaalliset saattotilat ja puolustuspatterit."
+}
+
+};
+
+const shipLengths = {
+  H2: "9 m",
+  E4: "10 m",
+  E17: "10 m",
+  E29: "10 m",
+  H56: "14 m",
+  T25: "32 m",
+  KE57: "35 m",
+  V12: "85 m",
+  T19: "100 m",
+  V27: "180 m",
+  L84: "240 m",
+  C486: "300 m",
+  V91: "380 m",
+  U44: "420 m",
+  LX90: "450 m",
+  QM36: "500 m",
+  AR1: "650 m",
+  O2: "900 m",
+  W36: "1 600 m",
+  Y72: "1 600 m",
+  Mars: "1 700 m",
+  X68: "1 700 m",
+  Z53: "2 000 m",
+  Q93: "2 400 m",
+  G32: "3 000 000 km"
+};
+
+
+const engines = {
+  standard: { price: 500000, speed: 0, energy: 5, name: "Standardi plasma" },
+  boosted_plasma: { price: 1000000, speed: 0, energy: 7, name: "Tehostettu plasma" },
+  ion: { price: 2000000, speed: 0, energy: 10, name: "Ionimoottori" },
+  fusion: { price: 10000000, speed: 0, energy: 22, name: "Fuusioturbiini" },
+  helios: { price: 40000000, speed: 15, energy: 45, name: "Antimateriareaktori"},
+  quantum: { price: 25000000, speed: 0, energy: 35, name: "Kvanttimoottori" }
+};
+
+const hyperengines = {
+  none: { price: 0, speed: 0, energy: 0, name: "Ei hyperajomoottoria" },
+  basic_hyper: { price: 1000000, speed: 12, energy: 12, name: "Perushyperajo" },
+  oblivion: { price: 12000000, speed: 30, energy: 25, name: "Oblivioni-poimumoottori" },
+  wormhole: { price: 25000000, speed: 50, energy: 35, name: "Madonreikägeneraattori" },
+  quantumjump: { price: 50000000, speed: 75, energy: 45, name: "Kvanttihyppyreaktori" },
+  nexus: { price: 85000000, speed: 110, energy: 65, name: "Poimuydinreaktori"
+}
+};
+
+// Tavallinen panssari – EI energiankulutusta
+const armors = {
+
+    none: {
+        price: 0,
+        armor: 0,
+        energy: 0,
+        name: "Ei erillistä panssaria"
+    },
+
+    titaani: {
+        price: 500000,
+        armor: 10,
+        energy: 0,
+        name: "Titaanipanssari"
+    },
+	
+	    komposiitti: {
+        price: 1000000,
+        armor: 20,
+        energy: 0,
+        name: "Komposiittipanssari"
+    },
+
+    kronium: {
+        price: 10000000,
+        armor: 30,
+        energy: 0,
+        name: "Kronium-panssari"
+    },
+
+    aetherium: {
+        price: 18000000,
+        armor: 50,
+        energy: 0,
+        name: "Aetherium-panssari"
+    },
+
+    oblivion: {
+        price: 35000000,
+        armor: 85,
+        energy: 0,
+        name: "Oblivion-panssari"
+    },
+	genesis: {
+    price: 65000000,
+    armor: 120,
+    energy: 0,
+    name: "Genesis-kvanttipanssari"
+}
+
+};
+
+// Energiakilvet – kuluttavat energiaa
+const shields = {
+    none: {
+        price: 0,
+        armor: 0,
+        energy: 0,
+        name: "Ei energiakilpeä"
+    },
+	
+	cheap: {
+    price: 100000,
+    armor: 5,
+    energy: 3,
+    name: "Kevyt suojakilpi"
+},
+
+    basic: {
+        price: 1000000,
+        armor: 15,
+        energy: 15,
+        name: "Perussuojakilpi"
+    },
+
+    plasma: {
+        price: 2000000,
+        armor: 25,
+        energy: 20,
+        name: "Plasmasuojakilpi"
+    },
+
+    aetherium: {
+        price: 15000000,
+        armor: 45,
+        energy: 30,
+        name: "Aetherium-Oblivioni-kilpi"
+    },
+
+    titanium: {
+        price: 30000000,
+        armor: 100,
+        energy: 60,
+        name: "Super-Aetherium-energiakilpi"
+    },
+	
+	omega: {
+    price: 75000000,
+    armor: 140,
+    energy: 85,
+    name: "Singulariteettikilpi"
+}
+	
+};
+
+const weapons = {
+    none: { price: 0, power: 0, energy: 0, name: "Ei asetta" },
+    gatling: { price: 250000, power: 5, energy: 2, name: "Kinetiikkakonekivääri" },
+    missile_light: { price: 600000, power: 10, energy: 3, name: "Hakeutuva ohjuspatteri" },
+    plasma: { price: 1000000, power: 12, energy: 5, name: "Plasmapatteri" },
+    laser_sys: { price: 1500000, power: 15, energy: 8, name: "Laserjärjestelmä" },
+    laser_cannon: { price: 1500000, power: 16, energy: 9, name: "Lasertykki" },
+    emp: { price: 3000000, power: 15, energy: 12, name: "EMP-järjestelmä" },
+    swarm_missile: { price: 5000000, power: 28, energy: 10, name: "Parviohjuslaukaisin" },
+    railgun: { price: 8000000, power: 35, energy: 15, name: "RT7-raidetykki" },
+    tupla: { price: 10000000, power: 50, energy: 40, name: "Kaksoisplasmatorpedojärjestelmä" },
+    turbo: { price: 12000000, power: 45, energy: 20, name: "Raskas turbolaser" },
+    antimatter_missile: { price: 16000000, power: 65, energy: 22, name: "Antimateriaohjusjärjestelmä" },
+    kvanttitykki: { price: 20000000, power: 50, energy: 28, name: "QX-90 Kvantti-tykki" },
+    mega: { price: 30000000, power: 100, energy: 35, name: "Giga-magma-tykki" },
+    oblivion_beam: { price: 50000000, power: 160, energy: 55, name: "Oblivion-tuomiopäivänsäde" },
+	singularity: { price: 100000000, power: 320, energy: 110, name: "VX-900 Singulariteettitykki"}
+};
+
+
+const accessories = {
+    none: {
+        name: "Ei lisävarusteita",
+        description: "Aluksessa ei ole erillisiä lisävarusteita.",
+        price: 0
+    },
+
+    quantumCooler: {
+        name: "Kvanttioblivioni-jäähdytin",
+        description: "Aliavaruusmoottorin lisäosa / Lämmönhallinta",
+        price: 20000
+    },
+
+    sensor: {
+        name: "Pitkän kantaman sensorijärjestelmä",
+        description: "Parantaa aluksen kykyä havaita kaukaisia kohteita.",
+        price: 250000
+    },
+
+    cloak: {
+        name: "Kehittynyt häivejärjestelmä",
+        description: "Vähentää aluksen havaittavuutta sensoreissa.",
+        price: 2000000
+    },
+
+    repair: {
+        name: "Automaattinen korjausjärjestelmä",
+        description: "Korjaa aluksen vaurioituneita järjestelmiä automaattisesti.",
+        price: 1500000
+    },
+
+    gravity: {
+        name: "Painovoiman hallintayksikkö",
+        description: "Mahdollistaa aluksen sisäisen painovoiman säätämisen.",
+        price: 800000
+    },
+
+    reactor: {
+        name: "Lisäenergiaydin",
+        description: "Lisää aluksen energiantuotantokapasiteettia.",
+        price: 5000000
+    },
+
+    navigation: {
+        name: "Kvanttinavigointijärjestelmä",
+        description: "Parantaa navigointia poimu- ja kvanttiavaruudessa.",
+        price: 3000000
+    },
+	
+	prometheus: {
+        name: "Prometheus-nanokoneisto",
+        description: "Autonominen nanoteknologinen järjestelmä, joka vahvistaa aluksen rakennetta ja optimoi sen toimintaa.",
+        price: 12000000
+    }
+};
+
+const modules={
+cargo:"Logistiikka ja materiaalikuljetus",
+troops:"Joukkojenkuljetus",
+medical:"Lääkintäosasto",
+diplomatic:"Diplomaattinen kuljetus",
+special:"Taktiset erikoisoperaatiot"
+};
+
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString("fi-FI");
+
+const accessoryPrices = {
+    quantumCooler: 20000,
+    sensor: 250000,
+    gravity: 800000,
+    repair: 1500000,
+    cloak: 2000000,
+    navigation: 3000000,
+    reactor: 5000000,
+	prometheus: 12000000,
+	entanglement: 4000000,
+zeroPoint: 8000000,
+hyperValve: 6000000
+};
+
+const accessoryEffects = {
+  quantumCooler: { energy: -15, speed: 30, armor: 0 },
+  sensor:        { energy: 20,  speed: 10, armor: 0 },
+  gravity:       { energy: 45,  speed: 10, armor: 0 },
+  repair:        { energy: 50,  speed: 0,  armor: 10 },
+  cloak:         { energy: 60,  speed: 5,  armor: 5 },
+  navigation:    { energy: 35,  speed: 20, armor: 0 },
+  reactor:       { energy: -75, speed: 0,  armor: 0 },
+  prometheus:    { energy: -20, speed: 5,  armor: 25 },
+  entanglement: { energy: -20, speed: 15, armor: 0 },
+zeroPoint:    { energy: -25, speed: 25, armor: 0 },
+hyperValve:   { energy: -30, speed: 10, armor: 0 }
+};
+
+const accessoryNames = {
+    quantumCooler: "Kvanttioblivioni-jäähdytin",
+    sensor: "Pitkän kantaman sensorijärjestelmä",
+    gravity: "Painovoiman hallintayksikkö",
+    repair: "Automaattinen korjausjärjestelmä",
+    cloak: "Kehittynyt häivejärjestelmä",
+    navigation: "Kvanttinavigointijärjestelmä",
+    reactor: "Lisäenergiaydin",
+	prometheus: "Prometheus-nanokoneisto",
+	entanglement: "Kvanttilomitus-kytkin",
+zeroPoint: "Nollapiste-lauhdutin",
+hyperValve: "Hyperavaruuden liukuventtiili"
+};
+
+function getSelectedAccessories() {
+    return Object.keys(accessoryPrices).filter(id => {
+        const checkbox = $("acc_" + id);
+        return checkbox && checkbox.checked;
+    });
+}
+
+$("owner").addEventListener("change",()=>{
+ $("customOwner").style.display=
+ $("owner").value==="custom"?"block":"none";
+ calculate();
+});
+
+function calculate(){
+
+ const id=$("hull").value;
+ const shipLength = shipLengths[id] || "Ei määritelty";
+
+ const isO2=id==="O2";
+ const isH2=id==="H2";
+ const isMining=isO2||isH2;
+
+ const h=hulls[id];
+
+ $("miningPanel").style.display=
+ isMining?"block":"none";
+
+ if(isMining){
+   $("miningInfo").textContent=h.info;
+ }
+const e = engines[$("engine").value];
+const he = hyperengines[$("hyperengine").value];
+const a = armors[$("shield").value];
+
+const s = shields[$("shield2").value];
+
+let w = weapons[$("weapon").value];
+
+let w2 = weapons[$("weapon2").value];
+
+const isT25=id==="T25";
+const isG32=id==="G32";
+const isQM36=id==="QM36";
+
+const accessoriesPanel = $("accessoriesPanel");
+
+// Yleiset lisävarusteet näkyvät kaikilla aluksilla.
+accessoriesPanel.style.display = "block";
+// Haetaan valittu lisävaruste.
+const selectedAccessories = getSelectedAccessories();
+let accessoryEnergy = 0;
+let accessorySpeed = 0;
+let accessoryArmor = 0;
+
+selectedAccessories.forEach(id => {
+  const effect = accessoryEffects[id];
+
+  if (effect) {
+    accessoryEnergy += effect.energy;
+    accessorySpeed += effect.speed;
+    accessoryArmor += effect.armor;
+  }
+});
+
+let accessoryCost = 0;
+
+selectedAccessories.forEach(id => {
+    accessoryCost += accessoryPrices[id];
+});
+
+$("accessoryInfo").textContent =
+    selectedAccessories.length === 0
+    ? "Ei valittuja lisävarusteita."
+    : "Valitut lisävarusteet: " +
+      selectedAccessories.map(id => accessoryNames[id]).join(", ") +
+      " | Yhteishinta: " + fmt(accessoryCost) + " krediittiä";
+
+ $("t25Panel").style.display=isT25?"block":"none";
+
+
+if(isQM36){
+  w=weapons.none;
+  w2=weapons.none;
+}
+
+ let extra=0;
+ let moduleName="Ei erityismoduulia";
+ let t25Weapon="Ei aseistusta";
+
+ if(isT25){
+   moduleName=modules[$("module").value];
+   const tw=$("t25weapon").value;
+   extra=tw==="light"?200000:800000;
+   t25Weapon=tw==="light"?
+   "Kevyet puolustuslaserit":
+   "Parannetut puolustuslaserit";
+ }
+
+let miningCost=0;
+
+if(isMining){
+
+ const equipment=$("miningEquipment").value;
+ const mode=$("miningMode").value;
+
+ const equipmentPrices={
+   standard:0,
+   advanced:5000000,
+   elite:15000000
+ };
+
+ const modePrices={
+   kronium:1000000,
+   oblivioni:3000000,
+   aetherium:5000000,
+   general:0
+ };
+
+ miningCost=equipmentPrices[equipment]+modePrices[mode];
+}
+
+let price =
+    h.price +
+    e.price +
+    he.price +
+    a.price +
+    s.price +
+    w.price +
+    w2.price +
+    extra +
+    miningCost +
+    accessoryCost;
+
+
+// Nopeus
+let speed = h.speed + he.speed;
+
+
+// Panssarointi
+// Tavallinen panssari ja energiakilpi lisäävät suojausta.
+let armor = h.armor + a.armor + s.armor;
+
+
+// Tulivoima
+let power = h.power + w.power + w2.power;
+
+
+// Energiankulutus
+// Tavallinen panssari EI lisää energiankulutusta.
+let energy =
+    h.energy +
+    e.energy +
+    he.energy +
+    s.energy +
+    w.energy +
+    w2.energy;
+	
+	energy += accessoryEnergy;
+speed += accessorySpeed;
+armor += accessoryArmor;
+
+
+ $("shipicon").textContent=h.icon;
+ $("shiptitle").textContent=h.name;
+ $("shipdesc").textContent=h.desc;
+ $("specialInfo").textContent=h.info||"Vakiomallinen avaruusalus.";
+ $("price").textContent=fmt(price)+" krediittiä";
+
+const stats = [
+    ["Nopeus LY/S", speed, 1000],
+    ["Suojaus", armor, 1000],
+    ["Tulivoima", power, 1000],
+    ["Energiankulutus", energy, 1000]
+];
+
+$("stats").innerHTML = stats.map(([n,v,max]) => `
+<div class="stat">
+    <div class="statline">
+        <span>${n}</span>
+        <strong>${v}</strong>
+    </div>
+    <div class="bar">
+        <div class="fill"
+             style="width:${Math.min(100,Math.max(0,v/max*100))}%">
+        </div>
+    </div>
+</div>
+`).join("");
+
+ let owner=$("owner").value==="custom"?
+ $("customName").value||"Nimeämätön itsenäinen tähtikunta":
+ $("owner").value;
+
+ let report=
+ "ALUKSEN NIMI: "+$("name").value+
+ "\nOMISTAJA: "+owner+
+ "\nALUSLUOKKA: "+h.name+
+"\nALIVALONNOPEUSMOOTTORI: "+e.name+
+"\nHYPERAJOMOOTTORI: "+he.name+
+"\nPANSSARI: "+a.name+
+"\nENERGIAKILPI: "+s.name+
+ "\nASEISTUS: "+(isT25||isQM36?
+ (isT25?t25Weapon:"Ei tavanomaista aseistusta"):
+ w.name+" + "+w2.name)+
+"\nNOPEUS: "+speed+" LY/S"+
+"\nPANSSAROINTI: "+armor+
+ "\nTULIVOIMA: "+power+""+
+ "\nENERGIAN KULUTUS: "+energy+"";
+
+ if(isT25){
+ report+="\nMODULAARINEN RAHTITILA: "+moduleName+
+ "\nVTOL: Kyllä"+
+ "\nECM: Kyllä";
+ }
+
+ if(isG32){
+ report+="\nSINGULARITEETTISUOJA: Kyllä"+
+ "\nAIKA-AVARUUDEN POIMUTTAJAT: Kyllä";
+ }
+ 
+ if(isO2){
+ report+="\nTEOLLISUUSTYYPPI: Liikkuva malmijalostamo";
+ report+="\nTYÖNTEKIJÄBIOSFÄÄRI: Kyllä";
+ report+="\nMALMIN LOUHINTA: Ei";
+ report+="\nMALMIN JALOSTUS: Kyllä";
+}
+
+if(isH2){
+ report+="\nTEOLLISUUSTYYPPI: Kaivosalus";
+ report+="\nPLASMAPORAT: Kyllä";
+ report+="\nLASERPORA: Kyllä";
+ report+="\nKINEETTISET MURTOVASARAT: Kyllä";
+ report+="\nVETOSÄTEET: Kyllä";
+}
+
+if(isMining){
+
+ const mode=$("miningMode").value;
+ const equipment=$("miningEquipment").value;
+
+ const modeNames={
+   kronium:"Kronium",
+   oblivioni:"Oblivioni",
+   aetherium:"Aetherium",
+   general:"Yleinen malmi"
+ };
+
+ const equipmentNames={
+   standard:"Perusvarustus",
+   advanced:"Tehostettu teollisuusvarustus",
+   elite:"Edistynyt automaattinen järjestelmä"
+ };
+
+ report+="\nKAIVOSTOIMINTO: "+modeNames[mode];
+ report+="\nKAIVOSVARUSTUS: "+equipmentNames[equipment];
+ report+="\nKAIVOSTOIMINNON LISÄHINTA: "+
+ fmt(miningCost)+" krediittiä";
+}
+
+report += "\nLISÄVARUSTEET:";
+
+if (selectedAccessories.length === 0) {
+    report += "\nEi lisävarusteita.";
+} else {
+    selectedAccessories.forEach(id => {
+        report += "\n- " + accessoryNames[id] +
+                  " (" + fmt(accessoryPrices[id]) + " krediittiä)";
+    });
+}
+
+report += "\nLISÄVARUSTEIDEN YHTEISHINTA: " +
+          fmt(accessoryCost) + " krediittiä";
+report += "\nKOKONAISHINTA: "+fmt(price)+" krediittiä"+
+ "\nREKISTERI: "+$("nro").value+
+ "\nTILA: SUUNNITELTU";
+
+// Aluksen pituus raportin viimeiseksi tiedoksi.
+report += "\nALUKSEN PITUUS: " + shipLength;
+
+$("report").textContent=report;
+}
+
+function getData(){
+ return {
+ name:$("name").value,
+ nro:$("nro").value,
+ owner: $("owner").value,
+ customName: $("customName").value,
+ hull:$("hull").value,
+ engine:$("engine").value,
+ hyperengine:$("hyperengine").value,
+ shield:$("shield").value,
+ shield2:$("shield2").value,
+ weapon:$("weapon").value,
+ weapon2:$("weapon2").value,
+ module:$("module").value,
+ t25weapon:$("t25weapon").value,
+ miningMode:$("miningMode").value,
+ miningEquipment:$("miningEquipment").value,
+ accessories: getSelectedAccessories()
+ };
+}
+
+function saveShip(){
+ let list=JSON.parse(localStorage.getItem("shipsV2")||"[]");
+ list.push(getData());
+ localStorage.setItem("shipsV2",JSON.stringify(list));
+ showSaved();
+ alert("Alus rekisteröity!");
+}
+
+function loadShip(i) {
+    let a = JSON.parse(localStorage.getItem("shipsV2") || "[]")[i];
+
+    Object.keys(a).forEach(k => {
+        if (k === "accessories") return;
+        if ($(k)) $(k).value = a[k];
+    });
+
+    // Nollataan kaikki lisävarusteet.
+    Object.keys(accessoryPrices).forEach(id => {
+        $("acc_" + id).checked = false;
+    });
+
+    // Palautetaan tallennetut lisävarusteet.
+    const savedAccessories = a.accessories ||
+        (a.accessory && a.accessory !== "none" ? [a.accessory] : []);
+
+    savedAccessories.forEach(id => {
+        if ($("acc_" + id)) {
+            $("acc_" + id).checked = true;
+        }
+    });
+
+    $("owner").dispatchEvent(new Event("change"));
+    calculate();
+}
+
+function deleteShip(i){
+ let list=JSON.parse(localStorage.getItem("shipsV2")||"[]");
+ list.splice(i,1);
+ localStorage.setItem("shipsV2",JSON.stringify(list));
+ showSaved();
+}
+
+function showSaved(){
+ let list=JSON.parse(localStorage.getItem("shipsV2")||"[]");
+ $("saved").innerHTML=list.length?list.map((a,i)=>
+ `<div style="padding:10px;border-bottom:1px solid #23547a">
+ <b>${i+1}. ${escapeHTML(a.name)}</b>
+<button class="saved-load" onclick="loadShip(${i})">Lataa</button>
+<button class="saved-delete" onclick="deleteShip(${i})">Poista</button>
+ </div>`).join(""):"Ei tallennettuja aluksia.";
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",
+ '"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+[
+    "name",
+    "customName",
+    "nro",
+    "hull",
+    "engine",
+    "hyperengine",
+    "shield",
+    "shield2",
+    "weapon",
+    "weapon2",
+    "module",
+    "t25weapon",
+    "miningMode",
+    "miningEquipment"
+].forEach(id => {
+    const element = $(id);
+
+    if (element) {
+        element.addEventListener("change", calculate);
+        element.addEventListener("input", calculate);
+    }
+});
+
+["miningMode","miningEquipment"].forEach(id=>{
+ $(id).addEventListener("change",calculate);
+});
+
+Object.keys(accessoryPrices).forEach(id => {
+    $("acc_" + id).addEventListener("change", calculate);
+});
+
+calculate();
+showSaved();
+</script>
+</body>
+</html>
